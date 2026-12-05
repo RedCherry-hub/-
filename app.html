@@ -21,6 +21,8 @@
     --red-bg:#F4E4DF;
     --green:#2F6B4F;
     --green-bg:#E3ECE6;
+    --gold:#9C7A25;
+    --gold-bg:#F3EBD8;
   }
 
   *{box-sizing:border-box}
@@ -287,7 +289,9 @@
   .dot.is-ok{background:var(--green-bg);border-color:var(--green);color:var(--green)}
   .dot.is-bad{background:var(--red-bg);border-color:var(--red);color:var(--red)}
   .dot.is-filled{background:var(--ink);border-color:var(--ink);color:var(--card)}
-  .dot.is-fav{border-color:var(--red);color:var(--red)}
+  .dot.is-fav{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
+  .dot.is-done{background:var(--green);border-color:var(--green);color:var(--card);font-weight:600}
+  .dot.is-fav.is-done{background:var(--green);border-color:var(--gold);color:var(--card)}
 
   .sheet-f{
     display:flex;gap:14px;margin-top:14px;padding-top:10px;
@@ -464,7 +468,8 @@
   .subj-ans p:last-child{margin-bottom:0}
   .qtag-attr{border-color:var(--red);color:var(--red)}
   .attr-inline{font-size:.58em;font-weight:400;color:var(--ink-2);margin-left:2px;white-space:nowrap}
-  .favbtn.is-on{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+  .favbtn.is-on{background:var(--gold-bg);border-color:var(--gold);color:var(--gold)}
+  .donebtn.is-on{background:var(--green);border-color:var(--green);color:var(--card)}
   .subj-review{margin:24px 0 0;padding:0;list-style:none;max-width:760px}
   .subj-review li{padding:18px 0;border-top:1px solid var(--rule-2)}
   .subj-review .rv-t{margin:0 0 8px;font-size:17px;line-height:1.6;font-weight:600}
@@ -860,7 +865,7 @@ D. 选项
         <button class="btn" id="subjGoPractice" type="button">开始练习</button>
         <button class="btn btn-red" id="subjGoExam" type="button">模拟考试</button>
       </div>
-      <p class="subj-summary">共 52 题 · 12 个主题 · 已收藏 <span id="subjFavN">0</span> 题</p>
+      <p class="subj-summary">共 52 题 · 12 个主题 · 已掌握 <span id="subjDoneN">0</span> 题 · 已收藏 <span id="subjFavN">0</span> 题</p>
     </div>
   </section>
 
@@ -874,6 +879,7 @@ D. 选项
           <span class="qtag qtag-attr" id="sAttr"></span>
         </div>
         <div class="qnav">
+          <button class="qbtn donebtn" id="sDone" type="button">已掌握</button>
           <button class="qbtn favbtn" id="sFav" type="button">收藏</button>
           <button class="ghost" id="sPrev" type="button">上一题</button>
           <button class="ghost" id="sNext" type="button">下一题</button>
@@ -887,7 +893,7 @@ D. 选项
     <div class="sheet subj-sheet" aria-label="答题卡">
       <div class="sheet-h"><span>答题卡</span><span class="meta" id="sCount">0/52</span></div>
       <div class="dots" id="sDots"></div>
-      <div class="sheet-f"><span class="meta" id="sFavCount">已收藏 0 题</span></div>
+      <div class="sheet-f"><span class="meta" id="sFavCount">已掌握 0 · 已收藏 0</span></div>
     </div>
   </section>
 
@@ -1222,6 +1228,7 @@ function blankStore(){
     daily: { d: '', keys: [] },
     examCfg: { n: DEFAULT_EXAM.n, min: DEFAULT_EXAM.min },
     subjFav: [],        // 主观题收藏的 id
+    subjDone: [],       // 主观题已掌握的 id
     subjPos: 0          // 主观题练习停在第几题
   };
 }
@@ -1260,6 +1267,7 @@ function loadStore(){
   if(!s.daily || typeof s.daily !== 'object' || !Array.isArray(s.daily.keys)) s.daily = { d: '', keys: [] };
   if(!s.examCfg || typeof s.examCfg !== 'object') s.examCfg = { n: DEFAULT_EXAM.n, min: DEFAULT_EXAM.min };
   if(!Array.isArray(s.subjFav)) s.subjFav = [];
+  if(!Array.isArray(s.subjDone)) s.subjDone = [];
   if(!Number.isInteger(s.subjPos)) s.subjPos = 0;
   return s;
 }
@@ -1657,6 +1665,7 @@ let subjOpen = false;
 let se = null;          // 主观题考试：{ ids:[], i, open:{} }
 
 function isFav(id){ return store.subjFav.indexOf(id) !== -1; }
+function isDone(id){ return store.subjDone.indexOf(id) !== -1; }
 
 /* 把一条答案切成好读的段落：序号、字母项、长段落都断开 */
 function splitBody(body){
@@ -1774,6 +1783,7 @@ function setSubjView(name){
 /* ---------- 主观题 · 首页 ---------- */
 function renderSubjHome(){
   els('subjFavN').textContent = store.subjFav.length;
+  els('subjDoneN').textContent = store.subjDone.length;
 }
 
 /* ---------- 主观题 · 练习 ---------- */
@@ -1794,13 +1804,17 @@ function renderSubjPractice(){
   els('sFav').textContent = faved ? '已收藏' : '收藏';
   els('sFav').classList.toggle('is-on', faved);
 
+  const done = isDone(it.id);
+  els('sDone').textContent = done ? '已掌握 ✓' : '已掌握';
+  els('sDone').classList.toggle('is-on', done);
+
   els('sAns').hidden = !subjOpen;
   els('sTail').classList.toggle('is-open', subjOpen);
   els('sAnsBtn').textContent = subjOpen ? '收起答案' : '看参考答案';
   if(subjOpen) fillAnswer(els('sAns'), it.b);
 
   els('sCount').textContent = (subjI + 1) + '/' + SUBJ.length;
-  els('sFavCount').textContent = '已收藏 ' + store.subjFav.length + ' 题';
+  els('sFavCount').textContent = '已掌握 ' + store.subjDone.length + ' · 已收藏 ' + store.subjFav.length;
   els('sPrev').disabled = subjI === 0;
   els('sNext').disabled = subjI === SUBJ.length - 1;
 
@@ -1812,6 +1826,7 @@ function renderSubjPractice(){
     b.setAttribute('aria-label', '第 ' + (i + 1) + ' 题');
     if(i === subjI) b.classList.add('is-cur');
     if(isFav(x.id)) b.classList.add('is-fav');
+    if(isDone(x.id)) b.classList.add('is-done');
     b.addEventListener('click', () => {
       subjI = i;
       subjOpen = false;
@@ -1971,6 +1986,13 @@ function toggleFav(id){
   const at = store.subjFav.indexOf(id);
   if(at === -1) store.subjFav.push(id);
   else store.subjFav.splice(at, 1);
+  saveStore();
+}
+
+function toggleDone(id){
+  const at = store.subjDone.indexOf(id);
+  if(at === -1) store.subjDone.push(id);
+  else store.subjDone.splice(at, 1);
   saveStore();
 }
 
@@ -2972,6 +2994,10 @@ els('sNext').addEventListener('click', () => {
 els('sAnsBtn').addEventListener('click', () => { subjOpen = !subjOpen; renderSubjPractice(); });
 els('sFav').addEventListener('click', () => {
   toggleFav(SUBJ[subjI].id);
+  renderSubjPractice();
+});
+els('sDone').addEventListener('click', () => {
+  toggleDone(SUBJ[subjI].id);
   renderSubjPractice();
 });
 els('subjGoPractice').addEventListener('click', () => setSubjView('practice'));
