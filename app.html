@@ -1,0 +1,3200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>习概刷题 · 题库 · 练习 · 模考 · 倒计时</title>
+<style>
+  :root{
+    --paper:#F7F4ED;
+    --card:#FFFDF7;
+    --ink:#1F1D1A;
+    --ink-2:#726B62;
+    --on-ink:#B9B2A5;
+    --gray-card:#756F66;
+    --on-gray:#E8E2D6;
+    --rule:#DCD5C6;
+    --rule-2:#EAE4D6;
+    --rule-dark:#3A352E;
+    --red:#A6301F;
+    --red-bg:#F4E4DF;
+    --green:#2F6B4F;
+    --green-bg:#E3ECE6;
+  }
+
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+
+  html,body{margin:0}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    font-size:16px;
+    line-height:1.8;
+    -webkit-font-smoothing:antialiased;
+    padding-left:env(safe-area-inset-left);
+    padding-right:env(safe-area-inset-right);
+  }
+
+  /* ---------- 顶栏 ---------- */
+  .top{
+    display:flex;align-items:baseline;justify-content:space-between;gap:24px;
+    padding:20px 32px 14px;border-bottom:1px solid var(--rule);
+    max-width:1120px;margin:0 auto;
+  }
+  .brand{cursor:pointer;background:none;border:0;padding:0;font:inherit;text-align:left;color:inherit}
+  .brand h1{margin:0;font-size:22px;line-height:1.2;font-weight:600}
+  .brand .meta{margin:4px 0 0;display:block}
+  .meta{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .nav{display:flex;gap:20px;align-items:baseline;flex-wrap:wrap}
+  .navlink{
+    appearance:none;background:none;border:0;padding:2px 0;
+    font:inherit;font-size:15px;color:var(--ink-2);cursor:pointer;
+    border-bottom:2px solid transparent;
+  }
+  .navlink:hover{color:var(--ink)}
+  .navlink.is-on{color:var(--ink);border-bottom-color:var(--red)}
+
+  .page{max-width:1120px;margin:0 auto;padding:30px 32px 80px}
+
+  /* ---------- 首页 ---------- */
+  .home{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px;align-items:start;min-width:0}
+  .hero{grid-column:span 7;padding-top:6px;min-width:0}
+  .kicker{margin:0 0 14px;font-size:13px;color:var(--red)}
+  .quote{margin:0;padding:0}
+  .quote-text{
+    margin:0;font-size:34px;line-height:1.38;font-weight:600;
+    max-width:17em;text-wrap:balance;
+  }
+  .quote-src{margin:12px 0 0;font-size:14px;color:var(--ink-2)}
+  .quote-tr{margin:6px 0 0;font-size:14px;line-height:1.8;color:var(--ink-2);max-width:34em}
+  .quote-more{margin:10px 0 22px;font-size:13px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  /* 「换一句」：方正的幽灵按钮 */
+  .qbtn{
+    appearance:none;border:1px solid var(--rule);border-radius:2px;background:transparent;
+    color:var(--ink);font:inherit;font-size:13px;line-height:1;padding:7px 12px;
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  }
+  .qbtn:hover{background:var(--card);border-color:var(--ink-2)}
+  .qbtn:active{transform:translateY(1px)}
+  .qbtn-ic{font-size:14px;line-height:1;color:var(--ink-2)}
+  /* 「换成 lzl 语录」：等宽字体 + 朱红虚线，进 lzl 模式后变实心 */
+  .qbtn-lzl{
+    font-family:ui-monospace,"Cascadia Mono",Consolas,"Courier New",monospace;
+    font-size:12.5px;border-style:dashed;border-color:var(--red);color:var(--red);
+  }
+  .qbtn-lzl:hover{background:var(--red-bg);border-color:var(--red)}
+  .qbtn-lzl.is-on{
+    border-style:solid;background:var(--red);border-color:var(--red);color:var(--card);
+  }
+  .qbtn-lzl.is-on:hover{background:#8C2718;border-color:#8C2718;color:var(--card)}
+  .quote-text.is-clamped{
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .quote-tag{
+    display:inline-block;margin-top:8px;padding:1px 8px;
+    font-size:12px;line-height:19px;border-radius:2px;
+    border:1px solid var(--rule);color:var(--ink-2);
+  }
+  .quote-tag.is-big{
+    border-color:var(--red);color:var(--red);
+    background:var(--red-bg);font-weight:600;
+  }
+  .quote-tag.is-small{border-style:dashed}
+
+  /* 隐藏语录提示条 */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%);
+    z-index:80;padding:9px 16px;font-size:13px;line-height:1.5;
+    background:var(--ink);color:var(--paper);
+    border-left:3px solid var(--red);
+    max-width:calc(100vw - 40px);
+    animation:toast-in .16s ease-out;
+  }
+  .toast.is-big{background:var(--red);color:var(--paper);border-left-color:var(--red)}
+  @keyframes toast-in{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+  .hero h1{margin:0 0 18px;font-size:44px;line-height:1.22;font-weight:600}
+  .hero .quote-text{font-size:34px}
+  .lead{margin:0 0 26px;max-width:500px;color:var(--ink-2);line-height:1.9}
+  .cta{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 30px}
+
+  .stats{display:flex;margin:0;padding-top:18px;border-top:1px solid var(--rule);max-width:520px}
+  .stats > div{flex:1;min-width:0}
+  .stats > div + div{border-left:1px solid var(--rule-2);padding-left:18px}
+  .stats dt{font-size:13px;color:var(--ink-2)}
+  .stats dd{margin:4px 0 0;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}
+
+  .pool-line{margin:14px 0 0;font-size:13px;color:var(--ink-2);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+
+  /* 倒计时：灰底卡片 */
+  .cd{
+    grid-column:span 5;min-width:0;
+    background:var(--gray-card);color:var(--paper);
+    padding:22px 24px 18px;border-top:2px solid var(--red);
+  }
+  .cd-h{font-size:13px;color:var(--on-gray)}
+  .cd-clock{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:8px 0 4px}
+  .cd-num{font-size:64px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+  .cd-num.sm{font-size:34px}
+  .cd-unit{font-size:14px;color:var(--on-gray);margin-right:6px}
+  .cd-note{margin:0 0 16px;font-size:14px;color:var(--on-gray);min-height:24px}
+  .cd-set{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    font-size:13px;color:var(--on-ink);border-top:1px solid var(--rule-dark);padding-top:14px;
+  }
+  .cd-set input[type=date]{
+    background:transparent;border:1px solid #4A443B;color:var(--paper);
+    font:inherit;font-size:13px;padding:4px 8px;border-radius:2px;color-scheme:dark;
+  }
+  .cd-set .link{color:var(--on-gray)}
+  .cd-set .link:hover{color:var(--paper)}
+
+  .card{border:1px solid var(--rule);background:var(--card);padding:18px 20px;min-width:0}
+  .wb{grid-column:span 7}
+  .rc{grid-column:span 5}
+  .sec-h{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+    padding-bottom:10px;border-bottom:1px solid var(--rule-2);margin-bottom:4px;
+  }
+  .sec-h h2{margin:0;font-size:20px;font-weight:600}
+
+  .wlist{margin:0;padding:0;list-style:none}
+  .wlist li{border-bottom:1px solid var(--rule-2)}
+  .wlist button{
+    appearance:none;background:none;border:0;padding:10px 0;width:100%;
+    text-align:left;font:inherit;font-size:15px;line-height:1.55;color:var(--ink);
+    cursor:pointer;display:flex;gap:12px;align-items:baseline;
+  }
+  .wlist button:hover{color:var(--red)}
+  .wnum{color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums;flex:0 0 60px;white-space:nowrap}
+  .wtxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .wbank{font-size:12px;color:var(--ink-2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wtopic{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .wcount{color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .wb-f{display:flex;gap:16px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .empty-line{padding:16px 0;color:var(--ink-2);font-size:14px;margin:0}
+
+  /* 最近成绩：文字列表 */
+  .rc-list{margin:0;padding:0;list-style:none}
+  .rc-list li{
+    display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;
+    padding:9px 0;border-bottom:1px solid var(--rule-2);
+  }
+  .rc-list li:last-child{border-bottom:0}
+  .rc-date{flex:0 0 38px;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .rc-score{
+    flex:0 0 46px;font-size:21px;line-height:1.2;font-weight:600;
+    font-variant-numeric:tabular-nums;
+  }
+  .rc-score.hi{color:var(--green)}
+  .rc-score.lo{color:var(--red)}
+  .rc-body{flex:1;min-width:0}
+  .rc-line{display:block;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+  .rc-line b{color:var(--ink);font-weight:600}
+  .rc-weak{color:var(--red)}
+
+  /* 继续上次进度 */
+  .resume-line{
+    display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;
+    margin:-18px 0 24px;font-size:13px;color:var(--ink-2);
+  }
+
+  /* ---------- 题库页 ---------- */
+  .banks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px;align-items:start}
+  .banks-l{grid-column:span 7;min-width:0}
+  .banks-r{grid-column:span 5;min-width:0}
+
+  .banklist{margin:0;padding:0;list-style:none;border:1px solid var(--rule);background:var(--card)}
+  .banklist li{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule-2)}
+  .banklist li:last-child{border-bottom:0}
+  .bk{display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0;cursor:pointer}
+  .bk input[type=checkbox]{accent-color:var(--red);width:16px;height:16px;margin:5px 0 0;flex:0 0 auto}
+  .bk-body{min-width:0}
+  .bk-name{display:block;font-size:15px;line-height:1.5;word-break:break-word}
+  .bk-meta{display:block;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .bk-stat{
+    display:block;font-size:12px;line-height:1.7;color:var(--ink);
+    font-variant-numeric:tabular-nums;margin-top:2px;
+  }
+  .bank-f{display:flex;gap:16px;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .bank-tip{
+    margin:20px 0 0;font-size:13px;line-height:1.8;color:var(--ink-2);
+    max-width:44em;padding-top:14px;border-top:1px solid var(--rule-2);
+  }
+
+  .imp-note{margin:0 0 14px;font-size:13px;color:var(--ink-2);line-height:1.7}
+  .imp-row{margin:0 0 12px}
+  .imp-row input[type=file]{font:inherit;font-size:13px;max-width:100%}
+  .imp-or{margin:0 0 8px;font-size:12px;color:var(--ink-2)}
+  .imp-name{
+    width:100%;font:inherit;font-size:13px;padding:7px 10px;
+    border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:2px;
+  }
+  .imp-text{
+    width:100%;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;
+    font-size:13px;line-height:1.6;padding:10px;border:1px solid var(--rule);
+    background:var(--paper);color:var(--ink);border-radius:2px;resize:vertical;
+  }
+  .imp-actions{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .imp-msg{margin:12px 0 0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+  .imp-msg.is-ok{color:var(--green)}
+  .imp-msg.is-bad{color:var(--red)}
+  .imp-msg ul{margin:6px 0 0;padding-left:18px}
+  .imp-help{margin-top:14px;font-size:13px;color:var(--ink-2)}
+  .imp-help summary{cursor:pointer}
+  .imp-help pre{
+    margin:10px 0 0;padding:10px;background:var(--paper);border:1px solid var(--rule-2);
+    font-size:12px;line-height:1.6;overflow:auto;
+  }
+
+  /* ---------- 练习 / 考试 外壳 ---------- */
+  .shell{display:grid;grid-template-columns:228px minmax(0,1fr);gap:40px;align-items:start}
+
+  .sheet{
+    position:sticky;top:24px;background:var(--card);border:1px solid var(--rule);
+    padding:14px 14px 10px;
+  }
+  .sheet-h{
+    display:flex;align-items:baseline;justify-content:space-between;
+    font-size:14px;font-weight:600;padding-bottom:10px;
+    border-bottom:1px solid var(--rule-2);margin-bottom:12px;
+  }
+  .sheet-h .meta{font-weight:400}
+  .sheet-tog{
+    appearance:none;background:none;border:0;padding:0;margin:0;
+    font:inherit;font-size:13px;color:var(--ink-2);
+    display:flex;align-items:center;gap:6px;cursor:default;
+  }
+  .tog-ic{display:none;font-size:11px;line-height:1}
+  .sheet-note{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+
+  .dots{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:7px;
+    max-height:calc(100vh - 260px);overflow-y:auto;padding-right:2px;
+    scrollbar-width:thin;overscroll-behavior:contain;
+  }
+  .dot{
+    appearance:none;width:100%;aspect-ratio:1;display:grid;place-items:center;
+    border:1px solid var(--rule);border-radius:50%;background:transparent;
+    color:var(--ink-2);font:inherit;font-size:12px;
+    font-variant-numeric:tabular-nums;cursor:pointer;padding:0;
+  }
+  .dot:hover{border-color:var(--ink-2);color:var(--ink)}
+  .dot.is-cur{border-color:var(--ink);border-width:2px;color:var(--ink);font-weight:600}
+  .dot.is-ok{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+  .dot.is-bad{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+  .dot.is-filled{background:var(--ink);border-color:var(--ink);color:var(--card)}
+  .dot.is-fav{border-color:var(--red);color:var(--red)}
+
+  .sheet-f{
+    display:flex;gap:14px;margin-top:14px;padding-top:10px;
+    border-top:1px solid var(--rule-2);flex-wrap:wrap;
+  }
+  .link{
+    appearance:none;background:none;border:0;padding:0;font:inherit;font-size:13px;
+    color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+  }
+  .link:hover{color:var(--ink)}
+  .link.is-on{color:var(--red);text-decoration:none;font-weight:600}
+
+  .stage{min-width:0}
+  .qhead{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:22px;
+  }
+  .qno{font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .qsrc{font-size:12px;color:var(--ink-2);margin-left:10px;font-variant-numeric:tabular-nums}
+  .qnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ghost{
+    appearance:none;border:1px solid var(--rule);background:transparent;color:var(--ink);
+    font:inherit;font-size:14px;padding:5px 12px;border-radius:3px;cursor:pointer;
+  }
+  .ghost:hover:not(:disabled){background:var(--card);border-color:var(--ink-2)}
+  .ghost:disabled{color:#B4ADA1;border-color:var(--rule-2);cursor:default}
+
+  .stem{margin:0 0 22px;font-size:20px;line-height:1.75;font-weight:500;max-width:660px}
+
+  .opts{display:flex;flex-direction:column;gap:8px;max-width:700px}
+  .opt{
+    appearance:none;display:flex;align-items:flex-start;gap:12px;text-align:left;
+    width:100%;padding:13px 16px;border:1px solid var(--rule);border-radius:3px;
+    background:transparent;color:var(--ink);font:inherit;font-size:16px;line-height:1.7;cursor:pointer;
+  }
+  .opt:hover:not(:disabled){background:var(--card);border-color:var(--ink-2)}
+  .opt:disabled{cursor:default}
+  .letter{flex:0 0 20px;color:var(--ink-2);font-size:15px;line-height:1.7;font-variant-numeric:tabular-nums}
+  .opt.is-picked{border-color:var(--ink);background:var(--card)}
+  .opt.is-picked .letter{color:var(--ink);font-weight:600}
+  .opt.is-right{border-color:var(--green);background:var(--green-bg)}
+  .opt.is-right .letter{color:var(--green);font-weight:600}
+  .opt.is-wrong{border-color:var(--red);background:var(--red-bg)}
+  .opt.is-wrong .letter{color:var(--red);font-weight:600}
+
+  .fb{
+    margin-top:24px;max-width:700px;padding-left:14px;
+    border-left:2px solid transparent;font-size:15px;line-height:1.85;
+  }
+  .fb:empty{display:none}
+  .fb.is-ok{border-left-color:var(--green)}
+  .fb.is-bad{border-left-color:var(--red)}
+  .fb.is-note{border-left-color:var(--ink-2)}
+  .tag{
+    display:inline-block;min-width:22px;padding:0 5px;margin-right:10px;
+    border:1px solid currentColor;border-radius:2px;font-size:13px;
+    line-height:20px;text-align:center;vertical-align:1px;
+  }
+  .fb.is-ok .tag{color:var(--green)}
+  .fb.is-bad .tag{color:var(--red)}
+  .fb.is-note .tag{color:var(--ink-2)}
+  .why{
+    display:block;margin:8px 0 0;font-size:14px;line-height:1.8;color:var(--ink-2);
+    padding-top:8px;border-top:1px dashed var(--rule);
+  }
+  .why b{color:var(--ink);font-weight:600}
+
+  /* 知识点：标签 + 筛选条 */
+  .qtag{
+    display:inline-block;margin-left:10px;padding:0 7px;
+    border:1px solid var(--rule);border-radius:2px;
+    font-size:12px;line-height:19px;color:var(--ink-2);vertical-align:1px;
+  }
+  .topic-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:-10px 0 18px}
+  .topic-bar label{font-size:13px;color:var(--ink-2)}
+  .topic-bar select{
+    font:inherit;font-size:14px;padding:4px 8px;border:1px solid var(--rule);
+    background:var(--card);color:var(--ink);border-radius:2px;max-width:100%;
+  }
+
+  /* ---------- 考试 ---------- */
+  .clock{font-size:20px;font-variant-numeric:tabular-nums}
+  .clock.is-low{color:var(--red);font-weight:600}
+  .btn{
+    appearance:none;border:1px solid var(--ink);background:var(--ink);color:var(--card);
+    font:inherit;font-size:16px;padding:10px 24px;border-radius:3px;cursor:pointer;
+  }
+  .btn:hover{background:#000}
+  .btn:disabled{background:#B4ADA1;border-color:#B4ADA1;cursor:default}
+  .btn-red{background:var(--red);border-color:var(--red)}
+  .btn-red:hover{background:#8C2718}
+  .btn-red:disabled{background:#B4ADA1;border-color:#B4ADA1}
+  .btn-ghost{
+    appearance:none;border:1px solid var(--rule);background:transparent;color:var(--ink);
+    font:inherit;font-size:16px;padding:10px 24px;border-radius:3px;cursor:pointer;
+  }
+  .btn-ghost:hover{border-color:var(--ink)}
+
+  .idle{max-width:620px}
+  .idle h2{margin:0 0 10px;font-size:34px;font-weight:600;line-height:1.25}
+  .cfg{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 6px}
+  .cfg-item{
+    display:flex;align-items:center;gap:6px;
+    font-size:15px;color:var(--ink);
+  }
+  .cfg-item input{
+    width:74px;font:inherit;font-size:17px;font-weight:600;
+    padding:6px 8px;border:1px solid var(--rule);border-radius:2px;
+    background:var(--card);color:var(--ink);text-align:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .cfg-hint{margin:8px 0 18px;font-size:13px;color:var(--ink-2)}
+  .rules{margin:0 0 26px;padding:0 0 0 18px;color:var(--ink-2);font-size:15px}
+  .rules li + li{margin-top:4px}
+  .idle-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+
+  .score{display:flex;align-items:baseline;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--rule);margin-bottom:20px;flex-wrap:wrap}
+  .score-num{font-size:56px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums}
+  .score-of{font-size:15px;color:var(--ink-2)}
+  .score-meta{font-size:14px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
+  .review{margin:26px 0 0;padding:0;list-style:none;max-width:700px}
+  .review li{padding:16px 0 16px 14px;border-top:1px solid var(--rule-2);border-left:2px solid transparent}
+  .review li.bad{border-left-color:var(--red)}
+  .review li.ok{border-left-color:var(--green)}
+  .rv-q{margin:0 0 6px;font-size:16px;line-height:1.7}
+  .rv-a{font-size:14px;color:var(--ink-2);line-height:1.8}
+  .rv-a .bad-t{color:var(--red);font-weight:600}
+  .rv-a .ok-t{color:var(--green);font-weight:600}
+  .rv-a b{font-weight:600;color:var(--ink)}
+
+  /* ---------- 客观题 / 主观题 切换 ---------- */
+  .modeswitch{
+    max-width:1120px;margin:0 auto;padding:0 32px;
+    display:flex;align-items:baseline;gap:24px;flex-wrap:wrap;
+    border-bottom:1px solid var(--rule);
+  }
+  .ms{
+    appearance:none;background:none;border:0;cursor:pointer;
+    font:inherit;font-size:15px;color:var(--ink-2);
+    padding:12px 0 10px;border-bottom:2px solid transparent;margin-bottom:-1px;
+  }
+  .ms:hover{color:var(--ink)}
+  .ms.is-on{color:var(--ink);font-weight:600;border-bottom-color:var(--red)}
+  .ms-note{margin-left:auto;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums;padding-bottom:10px}
+
+  /* ---------- 主观题 ---------- */
+  /* 主观题：题目在上，答题卡在下，中间留半屏空白当草稿 */
+  .subj-page{display:block}
+  .subj-landing{max-width:720px;padding-top:6px}
+  .subj-big{margin:6px 0 0;font-size:40px;line-height:1.2;font-weight:600}
+  .subj-landing .lead{margin:16px 0 0;font-size:16px;line-height:1.8;max-width:34em}
+  .subj-cta{margin:32px 0 0;display:flex;gap:14px;flex-wrap:wrap}
+  .subj-cta .btn{min-width:172px;height:54px;font-size:16px}
+  .subj-summary{margin:22px 0 0;font-size:13px;color:var(--ink-2)}
+  .subj-stage{max-width:920px}
+  .subj-tail{min-height:30vh}
+  .subj-tail.is-open{min-height:0}
+  .subj-sheet{position:static;margin-top:34px;max-width:920px;padding:14px 14px 10px}
+  .subj-sheet .dots{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:8px;max-height:86px}
+  .subj-sheet .dot{font-size:12px}
+  .subj-title{margin:0 0 14px;font-size:26px;line-height:1.5;font-weight:600;max-width:34em}
+  .subj-hint{margin:0 0 16px;font-size:13px;color:var(--ink-2)}
+  /* 主观题练习：题面下留白，让人先心里过一遍 */
+  .subj-recall{margin:26px 0 0;font-size:12px;color:var(--ink-2)}
+  .subj-reveal{margin-top:18px}
+  .subj-ans{
+    margin:0 0 14px;max-width:760px;padding:18px 22px;
+    background:var(--card);border-left:3px solid var(--ink);
+    font-size:15px;line-height:1.95;
+  }
+  .subj-ans p{margin:0 0 10px}
+  .subj-ans p:last-child{margin-bottom:0}
+  .qtag-attr{border-color:var(--red);color:var(--red)}
+  .attr-inline{font-size:.58em;font-weight:400;color:var(--ink-2);margin-left:2px;white-space:nowrap}
+  .favbtn.is-on{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+  .subj-review{margin:24px 0 0;padding:0;list-style:none;max-width:760px}
+  .subj-review li{padding:18px 0;border-top:1px solid var(--rule-2)}
+  .subj-review .rv-t{margin:0 0 8px;font-size:17px;line-height:1.6;font-weight:600}
+  .subj-review .rv-a{margin:0;font-size:14px;line-height:1.9;color:var(--ink-2)}
+
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  /* ---------- 确认弹窗 ---------- */
+  .modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px}
+  .modal-mask{position:absolute;inset:0;background:rgba(31,29,26,.34)}
+  .modal-box{
+    position:relative;
+    width:min(420px,100%);
+    background:var(--card);
+    border:1px solid var(--ink);
+    border-top:3px solid var(--red);
+    padding:22px 24px 18px;
+    animation:modal-in .12s ease-out;
+  }
+  @keyframes modal-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .modal-title{margin:0 0 10px;font-size:20px;line-height:1.4;font-weight:600}
+  .modal-body{margin:0 0 20px;font-size:15px;line-height:1.85;color:var(--ink-2)}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+  .modal-actions .btn,
+  .modal-actions .btn-ghost{padding:8px 20px;font-size:15px}
+  @media (max-width:760px){
+    .modal-actions{flex-direction:row-reverse}
+    .modal-actions .btn,
+    .modal-actions .btn-ghost{flex:1;padding:11px 16px;font-size:16px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .modal-box{animation:none}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important}
+  }
+
+  @media (max-width:980px){
+    .home{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .hero,.wb{grid-column:span 6}
+    .cd,.rc{grid-column:span 3}
+    .banks{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .banks-l{grid-column:span 6}
+    .banks-r{grid-column:span 6}
+  }
+
+  @media (max-width:760px){
+    .top{padding:16px 20px 12px;flex-wrap:wrap;align-items:center}
+    .brand h1{font-size:20px}
+    .page{padding:22px 20px 64px}
+    .home{grid-template-columns:minmax(0,1fr);gap:18px}
+    .hero,.cd,.wb,.rc{grid-column:1 / -1}
+    .hero h1{font-size:32px}
+    .hero .quote-text{font-size:26px;line-height:1.45}
+    .quote-tr{font-size:13px;line-height:1.75}
+    .lead{max-width:none}
+    .stats{max-width:none}
+    .cd-num{font-size:52px}
+    .cd-num.sm{font-size:28px}
+    .banks{grid-template-columns:minmax(0,1fr);gap:18px}
+    .banks-l,.banks-r{grid-column:1 / -1}
+    .shell{grid-template-columns:minmax(0,1fr);gap:26px}
+    .sheet{position:static;order:-1;padding:12px}
+    .dots{grid-template-columns:repeat(auto-fill,minmax(36px,1fr));max-height:24vh}
+    .subj-tail{min-height:24vh}
+    .subj-sheet{max-width:none;margin-top:28px}
+    .subj-sheet .dots{grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:7px;max-height:86px}
+    .subj-title{font-size:21px;line-height:1.45}
+    .subj-big{font-size:32px}
+    .subj-cta .btn{min-width:0;flex:1 1 45%}
+    .subj-ans{padding:14px 16px;font-size:14.5px}
+    .stem{font-size:18px;line-height:1.7}
+    .idle h2{font-size:26px}
+    .score-num{font-size:44px}
+
+    /* 手指点按：把目标撑到 40px 以上 */
+    .nav{gap:14px}
+    .navlink{padding:9px 2px;font-size:16px}
+    .link{padding:9px 2px;margin:-9px -2px;font-size:14px}
+    .ghost{min-height:40px;padding:8px 14px;font-size:15px}
+    .bk input[type=checkbox]{width:20px;height:20px;margin-top:2px}
+    .bk{padding:2px 0}
+    .sheet-f{gap:20px}
+    .bank-f{gap:10px}
+
+    /* iOS 聚焦输入框时，字号小于 16px 会强制放大页面 */
+    #examDate,.imp-name,.imp-text,.imp-row input[type=file]{font-size:16px}
+    #examDate{padding:8px 10px}
+
+    /* 题头在手机上分两行：题号一行，计时和按钮一行 */
+    .qhead{flex-wrap:wrap;row-gap:10px}
+    .qhead > div:first-child{flex:1 0 100%}
+    .qnav{flex:1 0 100%;justify-content:space-between}
+    .clock{font-size:18px}
+
+    /* 手机上答题卡默认收起，省出首屏给题目 */
+    .sheet-tog{cursor:pointer;min-height:32px;padding:4px 0}
+    .tog-ic{display:inline-block;transition:transform .15s}
+    .sheet.is-collapsed .dots{display:none}
+    .sheet.is-collapsed .sheet-h{padding-bottom:0;border-bottom:0;margin-bottom:6px}
+    .sheet.is-collapsed .sheet-f{margin-top:0;padding-top:0;border-top:0}
+    .sheet.is-collapsed .tog-ic{transform:rotate(-90deg)}
+  }
+
+  /* 超小屏（320 宽的老机型）：再挤一点，保证 A 选项落在首屏 */
+  @media (max-width:360px){
+    .top{padding:12px 16px 10px}
+    .page{padding:16px 16px 56px}
+    .brand .meta{display:none}
+    .brand h1{font-size:19px}
+    .qhead{padding-bottom:10px;margin-bottom:16px}
+    .stem{margin-bottom:16px}
+    .opt{padding:11px 13px;font-size:15px}
+    .hero h1{font-size:28px}
+    .hero .quote-text{font-size:24px}
+  }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F7F4ED">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="习概刷题">
+<meta name="description" content="中国农业大学大一上习概客观题 150 道：练习、模拟考试、错题本、考试倒计时">
+</head>
+<body>
+
+<header class="top">
+  <button class="brand" id="brand" type="button">
+    <h1>习概刷题</h1>
+    <span class="meta" id="brandMeta">题库 · 练习 · 模考</span>
+  </button>
+  <nav class="nav" id="navObj">
+    <button class="navlink is-on" data-view="home" type="button">首页</button>
+    <button class="navlink" data-view="practice" type="button">练习</button>
+    <button class="navlink" data-view="exam" type="button">模拟考试</button>
+    <button class="navlink" data-view="banks" type="button">题库</button>
+  </nav>
+  <nav class="nav" id="navSubj" hidden>
+    <button class="navlink is-on" data-subj="home" type="button">首页</button>
+    <button class="navlink" data-subj="practice" type="button">练习</button>
+    <button class="navlink" data-subj="exam" type="button">考试</button>
+    <button class="navlink" data-subj="fav" type="button">收藏本</button>
+  </nav>
+</header>
+
+<!-- 客观题 / 主观题 切换 -->
+<div class="modeswitch" role="tablist" aria-label="题库类型">
+  <button class="ms is-on" id="msObj" type="button" role="tab" aria-selected="true">客观题刷题</button>
+  <button class="ms" id="msSubj" type="button" role="tab" aria-selected="false">主观题刷题</button>
+  <span class="ms-note" id="msNote">150 道单选</span>
+</div>
+
+<main class="page">
+
+  <!-- ================= 首页 ================= -->
+  <section id="viewHome" class="home">
+    <div class="hero">
+      <p class="kicker">期末复习 · 单选题</p>
+      <blockquote class="quote" aria-live="polite">
+        <p class="quote-text" id="quoteText"></p>
+        <p class="quote-src" id="quoteSrc"></p>
+        <span class="quote-tag" id="quoteTag" hidden></span>
+        <p class="quote-tr" id="quoteTr" hidden></p>
+      </blockquote>
+      <p class="quote-more">
+        <button class="qbtn qbtn-next" id="quoteNext" type="button"><span class="qbtn-ic" aria-hidden="true">↻</span>换一句</button>
+        <button class="qbtn qbtn-lzl" id="quoteMode" type="button">换成 lzl 语录</button>
+        <button class="link quote-expand" id="quoteExpand" type="button" hidden>展开全部</button>
+      </p>
+      <p class="lead" id="heroLead">练习模式边做边给对错和解析；模拟考试按你设定的题量和时长自动判分；答错的题自动收进错题本。</p>
+      <div class="cta">
+        <button class="btn" id="goPractice" type="button">开始练习</button>
+        <button class="btn btn-red" id="goExam" type="button">模拟考试</button>
+      </div>
+      <p class="resume-line" id="resumeLine" hidden>
+        <span id="resumeText"></span>
+        <button class="link" id="restartPractice" type="button">从头开始</button>
+      </p>
+      <dl class="stats">
+        <div><dt>题库</dt><dd id="stTotal">0</dd></div>
+        <div><dt>今日</dt><dd id="stToday">0</dd></div>
+        <div><dt>已练</dt><dd id="stDone">0</dd></div>
+        <div><dt>正确率</dt><dd id="stRate">—</dd></div>
+      </dl>
+      <p class="pool-line">
+        <span id="poolLine">当前题库：—</span>
+        <button class="link" data-goto="banks" type="button">管理题库</button>
+      </p>
+    </div>
+
+    <div class="cd">
+      <div class="cd-h">距考试还有</div>
+      <div class="cd-clock">
+        <span class="cd-num" id="cdDays">--</span><span class="cd-unit">天</span>
+        <span class="cd-num sm" id="cdHours">--</span><span class="cd-unit">时</span>
+        <span class="cd-num sm" id="cdMins">--</span><span class="cd-unit">分</span>
+      </div>
+      <p class="cd-note" id="cdLabel">还没设考试日期</p>
+      <div class="cd-set">
+        <label for="examDate">考试日期</label>
+        <input type="date" id="examDate">
+        <button class="link" id="clearDate" type="button">清除</button>
+      </div>
+    </div>
+
+    <div class="card wb">
+      <div class="sec-h"><h2>错题本</h2><span class="meta" id="wbCount">0 题</span></div>
+      <ul class="wlist" id="wbList"></ul>
+      <div class="wb-f">
+        <button class="ghost" id="goWrong" type="button">刷错题</button>
+        <button class="link" id="clearWrong" type="button">清空</button>
+      </div>
+    </div>
+
+    <div class="card rc">
+      <div class="sec-h"><h2>最近成绩</h2><span class="meta" id="rcSummary">每套 20 题</span></div>
+      <ul class="rc-list" id="rcList"></ul>
+    </div>
+  </section>
+
+  <!-- ================= 练习 ================= -->
+  <section id="viewPractice" class="shell" hidden>
+    <aside class="sheet" id="pSheet" aria-label="答题卡">
+      <div class="sheet-h">
+        <span>答题卡</span>
+        <button class="sheet-tog" id="pTog" type="button" aria-expanded="false" aria-controls="dots">
+          <span class="meta" id="sheetCount">0/0</span><span class="tog-ic">▾</span>
+        </button>
+      </div>
+      <div class="dots" id="dots"></div>
+      <p class="sheet-note" id="dotsNote" hidden>开始考试后显示答题卡。</p>
+      <div class="sheet-f" id="sheetFoot">
+        <button class="link" id="wrongToggle" type="button">只看错题</button>
+        <button class="link" id="shuffleToggle" type="button">打乱顺序</button>
+      </div>
+    </aside>
+
+    <div class="stage">
+      <div class="qhead">
+        <div>
+          <span class="qno" id="pNo"></span><span class="qtag" id="pTag"></span><span class="qsrc" id="pSrc"></span>
+        </div>
+        <div class="qnav">
+          <button class="ghost" id="pNote" type="button">看解析</button>
+          <button class="ghost" id="pPrev" type="button">上一题</button>
+          <button class="ghost" id="pNext" type="button">下一题</button>
+        </div>
+      </div>
+      <div class="topic-bar">
+        <label for="pTopic">知识点</label>
+        <select id="pTopic"></select>
+      </div>
+      <p class="stem" id="pStem"></p>
+      <div class="opts" id="pOpts"></div>
+      <div class="fb" id="pFb" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================= 考试 ================= -->
+  <section id="viewExam" class="shell" hidden>
+    <aside class="sheet" id="eSheet" aria-label="答题卡">
+      <div class="sheet-h">
+        <span>答题卡</span>
+        <button class="sheet-tog" id="eTog" type="button" aria-expanded="false" aria-controls="exDots">
+          <span class="meta" id="exSheetCount">—</span><span class="tog-ic">▾</span>
+        </button>
+      </div>
+      <div class="dots" id="exDots"></div>
+      <p class="sheet-note" id="exDotsNote" hidden>开始考试后显示答题卡。</p>
+      <div class="sheet-f">
+        <button class="link" id="examQuit" type="button">放弃本卷</button>
+      </div>
+    </aside>
+
+    <div class="stage">
+      <div class="idle" id="examIdle">
+        <h2>模拟考试</h2>
+        <div class="cfg">
+          <label class="cfg-item" for="cfgN">做 <input id="cfgN" type="number" min="1" step="1" inputmode="numeric"> 题</label>
+          <label class="cfg-item" for="cfgMin">限时 <input id="cfgMin" type="number" min="1" step="1" inputmode="numeric"> 分钟</label>
+        </div>
+        <p class="cfg-hint" id="cfgHint"></p>
+        <ul class="rules">
+          <li>满分 100 分，每题约 <b id="perScore">5</b> 分</li>
+          <li>时间到自动交卷，未答按错计</li>
+          <li>答题卡可随时跳题，交卷前不会显示对错</li>
+          <li>答错的题自动进错题本，首页可查</li>
+        </ul>
+        <div class="idle-actions">
+          <button class="btn btn-red" id="examStart" type="button">开始考试</button>
+          <span class="meta" id="examLast"></span>
+        </div>
+      </div>
+
+      <div id="examRun" hidden>
+        <div class="qhead">
+          <div><span class="qno" id="examNo"></span><span class="qsrc" id="examSrc"></span></div>
+          <div class="qnav">
+            <span class="clock" id="examClock">20:00</span>
+            <button class="ghost" id="examPrev" type="button">上一题</button>
+            <button class="ghost" id="examNext" type="button">下一题</button>
+            <button class="ghost" id="examSubmit" type="button">交卷</button>
+          </div>
+        </div>
+        <p class="stem" id="examStem"></p>
+        <div class="opts" id="examOpts"></div>
+      </div>
+
+      <div id="examDone" hidden>
+        <div class="score">
+          <span class="score-num" id="resScore">0</span>
+          <span class="score-of">分 / 100</span>
+          <span class="score-meta" id="resMeta"></span>
+        </div>
+        <div class="idle-actions">
+          <button class="btn" id="resAgain" type="button">再来一套</button>
+          <button class="btn-ghost" id="resPractice" type="button">去刷错题</button>
+        </div>
+        <ol class="review" id="resReview"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 题库 ================= -->
+  <section id="viewBanks" class="banks" hidden>
+    <div class="banks-l">
+      <div class="sec-h">
+        <h2>我的题库</h2>
+        <span class="meta" id="selStat"></span>
+      </div>
+      <ul class="banklist" id="bankList"></ul>
+      <div class="bank-f">
+        <button class="ghost" id="selAll" type="button">全选</button>
+        <button class="ghost" id="selNone" type="button">全不选</button>
+        <button class="ghost" id="expBanks" type="button">导出备份</button>
+        <span class="meta">练习和模考只从勾选的题库里出题</span>
+      </div>
+      <p class="bank-tip">题库、错题本和成绩都存在这台浏览器的本地存储里。换浏览器、清缓存或换电脑就没了 —— 导入过题库的话，记得用「导出备份」存一份 JSON。</p>
+    </div>
+
+    <div class="banks-r card">
+      <div class="sec-h"><h2>导入题库</h2></div>
+      <p class="imp-note">支持 .json 和 .txt。导入时只读你给的结构，<b>不会猜答案</b>；带解析就用，没带就不显示解析。</p>
+      <div class="imp-row">
+        <input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" multiple>
+      </div>
+      <div class="imp-row">
+        <input class="imp-name" id="impName" type="text" maxlength="60"
+               placeholder="题库名称（可选，默认用文件名或时间）">
+      </div>
+      <p class="imp-or">或者把内容粘在下面：</p>
+      <textarea class="imp-text" id="impText" rows="9" spellcheck="false" placeholder='{"name":"我的题库","questions":[{"q":"题干","o":["A","B","C","D"],"a":1,"n":"可选解析"}]}'></textarea>
+      <div class="imp-actions">
+        <button class="ghost" id="impCheck" type="button">校验并预览</button>
+        <button class="btn" id="impDo" type="button" disabled>导入</button>
+      </div>
+      <div class="imp-msg" id="impMsg"></div>
+      <details class="imp-help">
+        <summary>两种格式说明</summary>
+        <p style="margin:8px 0 0">JSON（推荐，可从表格直接生成）：</p>
+        <pre>{
+  "name": "题库名称",
+  "questions": [
+    { "q": "题干", "o": ["选项A", "选项B", "选项C", "选项D"],
+      "a": 1, "n": "解析，可省略" }
+  ]
+}
+// a：正确答案，用 0 起下标（0=A）或直接写字母 "B"</pre>
+        <p style="margin:12px 0 0">TXT（每题一块，空行分隔，答案行必须有）：</p>
+        <pre>1. 题干
+A. 选项
+B. 选项
+C. 选项
+D. 选项
+答案：B
+解析：可省略
+
+2. 下一题 …</pre>
+      </details>
+    </div>
+  </section>
+
+  <!-- ================= 主观题 · 首页 ================= -->
+  <section id="viewSubjHome" hidden>
+    <div class="subj-landing">
+      <p class="kicker">期末复习 · 简答</p>
+      <h1 class="subj-big">主观题</h1>
+      <p class="lead">52 道简答，一题一页。先在心里过一遍要点，再点开答案核对；答不顺的收藏起来，考前只看收藏本。</p>
+      <div class="cta subj-cta">
+        <button class="btn" id="subjGoPractice" type="button">开始练习</button>
+        <button class="btn btn-red" id="subjGoExam" type="button">模拟考试</button>
+      </div>
+      <p class="subj-summary">共 52 题 · 12 个主题 · 已收藏 <span id="subjFavN">0</span> 题</p>
+    </div>
+  </section>
+
+  <!-- ================= 主观题 · 练习 ================= -->
+  <section id="viewSubjPractice" class="subj-page" hidden>
+    <div class="subj-stage">
+      <div class="qhead">
+        <div>
+          <span class="qno" id="sNo"></span>
+          <span class="qtag" id="sChapter"></span>
+          <span class="qtag qtag-attr" id="sAttr"></span>
+        </div>
+        <div class="qnav">
+          <button class="qbtn favbtn" id="sFav" type="button">收藏</button>
+          <button class="ghost" id="sPrev" type="button">上一题</button>
+          <button class="ghost" id="sNext" type="button">下一题</button>
+        </div>
+      </div>
+      <h2 class="subj-title" id="sTitle"></h2>
+      <div class="subj-ans" id="sAns" hidden></div>
+      <button class="btn-ghost subj-reveal" id="sAnsBtn" type="button">看参考答案</button>
+      <div class="subj-tail" id="sTail" aria-hidden="true"></div>
+    </div>
+    <div class="sheet subj-sheet" aria-label="答题卡">
+      <div class="sheet-h"><span>答题卡</span><span class="meta" id="sCount">0/52</span></div>
+      <div class="dots" id="sDots"></div>
+      <div class="sheet-f"><span class="meta" id="sFavCount">已收藏 0 题</span></div>
+    </div>
+  </section>
+
+  <!-- ================= 主观题 · 考试 ================= -->
+  <section id="viewSubjExam" class="subj-page" hidden>
+    <div class="subj-stage">
+      <div class="idle" id="seIdle">
+        <h2>主观题 · 限时练手</h2>
+        <p class="lead">从 52 道简答里随机抽 3 道，不限时、不批改，就当提前适应考场上的简答题。</p>
+        <ul class="rules">
+          <li>每题先自己在纸上列要点，再点「看参考答案」对照</li>
+          <li>交卷不评分，只把三道题和参考答案一起列出来</li>
+          <li>抽到的题可以收藏，进收藏本以后反复看</li>
+        </ul>
+        <div class="idle-actions">
+          <button class="btn btn-red" id="seStart" type="button">开始</button>
+          <span class="meta" id="seLast"></span>
+        </div>
+      </div>
+
+      <div id="seRun" hidden>
+        <div class="qhead">
+          <div>
+            <span class="qno" id="seNo"></span>
+            <span class="qtag" id="seChapter"></span>
+            <span class="qtag qtag-attr" id="seAttr"></span>
+          </div>
+          <div class="qnav">
+            <button class="qbtn" id="seAnsBtn" type="button">看参考答案</button>
+            <button class="ghost" id="sePrev" type="button">上一题</button>
+            <button class="ghost" id="seNext" type="button">下一题</button>
+            <button class="ghost" id="seSubmit" type="button">交卷</button>
+          </div>
+        </div>
+        <h2 class="subj-title" id="seTitle"></h2>
+        <div class="subj-ans" id="seAns" hidden></div>
+        <div class="subj-tail" id="seTail" aria-hidden="true"></div>
+      </div>
+
+      <div id="seDone" hidden>
+        <h2 class="subj-title">本卷结束</h2>
+        <p class="subj-hint">不评分。下面是这三道题的参考答案，对一遍思路就行。</p>
+        <ol class="subj-review" id="seReview"></ol>
+        <div class="idle-actions" style="margin-top:24px">
+          <button class="btn" id="seAgain" type="button">再来一套</button>
+          <button class="btn-ghost" id="seBack" type="button">回到练习</button>
+        </div>
+      </div>
+    </div>
+    <div class="sheet subj-sheet" id="seSheet" aria-label="本卷题目" hidden>
+      <div class="sheet-h"><span>本卷</span><span class="meta" id="seCount">0/3</span></div>
+      <div class="dots" id="seDots"></div>
+      <div class="sheet-f"><button class="link" id="seQuit" type="button">放弃本卷</button></div>
+    </div>
+  </section>
+
+  <!-- ================= 主观题 · 收藏本 ================= -->
+  <section id="viewSubjFav" hidden>
+    <div class="sec-h"><h2>收藏本</h2><span class="meta" id="favCount">0 题</span></div>
+    <ul class="banklist" id="favList"></ul>
+    <p class="bank-tip">收藏存在这台浏览器里。点任意一题直接跳过去看。</p>
+  </section>
+
+</main>
+
+<!-- ================= 确认弹窗 ================= -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-mask" id="modalMask"></div>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+    <h3 class="modal-title" id="modalTitle"></h3>
+    <p class="modal-body" id="modalBody"></p>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="modalCancel" type="button">取消</button>
+      <button class="btn" id="modalOk" type="button">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 隐藏语录提示 -->
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   内置题库：中国农业大学大一上习概题目（150 道单选）
+   答案取自原题库文档中的黄色高亮
+   字段：id / q 题干 / o 选项 / a 正确项下标 / n 解析
+   ============================================================ */
+const DEFAULT_BANK_ID = 'cau-xigai-2026';
+const DEFAULT_BANK_NAME = '中国农业大学大一上习概题目';
+const DEFAULT_QUESTIONS = [
+  { id:"q001", k:"思想体系与战略布局", q:"党的二十大提出的（　），是习近平新时代中国特色社会主义思想的世界观、方法论和贯穿其中的立场观点方法的重要体现。", o:["“三个务必”", "“六个必须坚持”", "“五个必由之路”", "中国式现代化"], a:1, n:"党的二十大提出「六个必须坚持」：人民至上、自信自立、守正创新、问题导向、系统观念、胸怀天下，是这一思想的世界观、方法论和贯穿其中的立场观点方法的集中体现。", w:["「三个务必」是二十大对全党提出的政治要求，讲的是精神状态，不属于世界观方法论。", "", "「五个必由之路」总结的是新时代的经验规律，不是立场观点方法。", "中国式现代化是道路和目标任务，层面不对。"] },
+  { id:"q002", k:"思想体系与战略布局", q:"（　）是中国共产党人的境界格局，体现了马克思主义追求人类进步和解放的崇高理想。", o:["坚持胸怀天下", "坚持守正创新", "坚持问题导向", "坚持系统观念"], a:0, n:"「坚持胸怀天下」体现共产党人的境界格局，与马克思主义追求人类进步和解放的崇高理想一脉相承。", w:["", "守正创新讲的是对待理论和实践的态度，不是境界格局。", "问题导向是工作方法，指向具体矛盾。", "系统观念是思维方法，强调统筹兼顾。"] },
+  { id:"q003", k:"思想体系与战略布局", q:"习近平新时代中国特色社会主义思想内容十分丰富，涵盖改革发展稳定、内政外交国防、治党治国治军等各个领域、各个方面，构成了一个系统完整、逻辑严密、相互贯通的思想理论体系。习近平新时代中国特色社会主义思想的主体内容是（　）。", o:["“四个全面”", "“十四个坚持”", "“十个明确”", "“四个伟大”"], a:2, n:"「十个明确」是习近平新时代中国特色社会主义思想的主体内容，「十四个坚持」是基本方略。", w:["「四个全面」是战略布局，不是理论体系的主体内容。", "「十四个坚持」是基本方略，位置不同。", "", "「四个伟大」是十九大关于使命任务的概括。"] },
+  { id:"q004", k:"思想体系与战略布局", q:"中国特色社会主义的战略布局是（　）。", o:["“十个明确”", "“十四个坚持”", "“四个全面”", "“五位一体”"], a:2, n:"「四个全面」是战略布局，「五位一体」是总体布局，两者不能混。", w:["「十个明确」是思想体系的主体内容，不是布局。", "「十四个坚持」是基本方略。", "", "「五位一体」是总体布局，问战略布局就不是它。"] },
+  { id:"q005", k:"新时代·历史方位", q:"世界未有之大变局正在加速演变。（　）仍然是时代主题，但是不稳定不确定性更加突出。", o:["发展与共享", "和平与融合", "开放与包容", "和平与发展"], a:3, n:"世界百年未有之大变局加速演进，但和平与发展仍然是时代主题。", w:["「发展与共享」不是时代主题的表述。", "「和平与融合」不是规范提法。", "「开放与包容」也不是时代主题。", ""] },
+  { id:"q006", k:"思想体系与战略布局", q:"马克思主义中国化时代化的最新成果是（　）。", o:["习近平新时代中国特色社会主义思想", "毛泽东思想", "邓小平理论", "“三个代表”重要思想"], a:0, n:"习近平新时代中国特色社会主义思想是马克思主义中国化时代化的最新成果。", w:["", "毛泽东思想是马克思主义中国化的第一次历史性飞跃，不是最新成果。", "邓小平理论属于中国特色社会主义理论体系，但不是最新成果。", "「三个代表」重要思想同样不是最新成果。"] },
+  { id:"q007", k:"新时代·历史方位", q:"进入新时代的重要依据是（　）。", o:["发展不平衡", "社会主要矛盾变化", "发展不充分", "社会基本矛盾变化"], a:1, n:"社会主要矛盾的变化是进入新时代的重要依据。", w:["发展不平衡只是主要矛盾的一方面表现，不是判断进入新时代的依据。", "", "发展不充分同样只是表现之一。", "社会基本矛盾没有变，变的是主要矛盾。"] },
+  { id:"q008", k:"生态文明", q:"提出人与自然和谐共生的生命共同体，绿水青山就是金山银山，是对（　）的新发展。", o:["马克思主义自然观", "马克思主义社会矛盾学说", "马克思主义认识论", "马克思主义国家学说"], a:0, n:"人与自然和谐共生、绿水青山就是金山银山，是对马克思主义自然观的新发展。", w:["", "社会矛盾学说讲的是生产力与生产关系、上层建筑的矛盾运动，不涉及人与自然。", "认识论讲的是认识与实践的关系。", "国家学说讲的是国家本质与政权问题。"] },
+  { id:"q009", k:"新时代·历史方位", q:"新时代十年的伟大变革，在党史、新中国史、改革开放史、社会主义发展史、（　）上具有里程碑意义。", o:["共和国史", "中华民族发展史", "人类文明发展史", "社会主义建设史"], a:1, n:"新时代十年伟大变革，在党史、新中国史、改革开放史、社会主义发展史、中华民族发展史上具有里程碑意义。", w:["「共和国史」就是新中国史，前面已经列过，不是并列的第五个。", "", "标准表述里没有「人类文明发展史」这一项。", "「社会主义建设史」也不在五个「史」之中。"] },
+  { id:"q010", k:"思想体系与战略布局", q:"三大时代课题是理解习近平新时代中国特色社会主义思想的“理论之眼”，其中（　）回答的是方向性问题。", o:["新时代坚持和发展什么样的社会主义、怎样坚持和发展社会主义", "新时代坚持和发展什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义", "建设什么样的社会主义现代化强国、怎样建设社会主义现代化强国", "建设什么样的长期执政的马克思主义政党、怎样建设长期执政的马克思主义政党"], a:1, n:"三大时代课题中，「什么样的中国特色社会主义、怎样坚持和发展中国特色社会主义」回答的是方向性问题。", w:["少了「中国特色」四个字，指向的是社会主义一般，不是我们要坚持的对象。", "", "这一问回答的是目标性问题（建设什么样的现代化强国）。", "这一问回答的是党的建设问题。"] },
+  { id:"q011", k:"思想体系与战略布局", q:"改革开放以来我们取得一切成绩和进步的根本原因，归结起来就是：开辟了中国特色社会主义道路，形成了中国特色社会主义理论体系，确立了中国特色社会主义制度，发展了中国特色社会主义文化。其中，中国特色社会主义道路是（　）。", o:["根本保障", "行动指南", "实现途径", "精神力量"], a:2, n:"道路是实现途径，理论体系是行动指南，制度是根本保障，文化是精神力量。", w:["「根本保障」对应的是中国特色社会主义制度。", "「行动指南」对应的是中国特色社会主义理论体系。", "", "「精神力量」对应的是中国特色社会主义文化。"] },
+  { id:"q012", k:"大国外交", q:"（　）吸收了“协和万邦”“天下一家”的和合智慧。", o:["坚持以人民为中心", "全面深化改革", "人与自然和谐共生", "推动构建人类命运共同体"], a:3, n:"「协和万邦」「天下一家」的和合智慧，体现在推动构建人类命运共同体。", w:["以人民为中心讲的是国内的价值立场。", "全面深化改革讲的是国内改革。", "人与自然和谐共生讲的是生态领域。", ""] },
+  { id:"q013", k:"新时代·历史方位", q:"中国特色社会主义进入新时代，我国社会主要矛盾已经转化为人民日益增长的____需要和____的发展之间的矛盾。", o:["美好生活、不充分不平衡", "幸福生活、不平衡不充分", "幸福生活、不充分不平衡", "美好生活、不平衡不充分"], a:3, n:"人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。", w:["「不平衡不充分」是固定顺序，不能颠倒成「不充分不平衡」。", "标准表述是「美好生活需要」，不是「幸福生活」。", "「幸福生活」和顺序颠倒，两处都错。", ""] },
+  { id:"q014", k:"新时代·历史方位", q:"必须认识到，我国社会主要矛盾的变化，没有改变我们对我国社会主义所处历史阶段的判断，我国仍处于并将长期处于（　）的基本国情没有变，我国是世界最大发展中国家的国际地位没有变。", o:["社会主义阶段", "社会主义初级阶段", "社会主义中级阶段", "社会主义高级阶段"], a:1, n:"主要矛盾变化没有改变我国仍处于并将长期处于社会主义初级阶段的判断。", w:["「社会主义阶段」不是规范表述，我国处于的是初级阶段。", "", "「中级阶段」是臆造的划分。", "「高级阶段」同样不是教材提法。"] },
+  { id:"q015", k:"文化自信", q:"（　）是更基础、更广泛、更深厚的自信，是一个国家、一个民族发展中最基本、最深沉、最持久的力量。", o:["道路自信", "理论自信", "制度自信", "文化自信"], a:3, n:"文化自信是更基础、更广泛、更深厚的自信，是最基本、最深沉、最持久的力量。", w:["道路自信是自信的组成部分，但没有「更基础、更广泛、更深厚」这个定语。", "理论自信同样不是这句话指向的对象。", "制度自信也不是。", ""] },
+  { id:"q016", k:"新时代·历史方位", q:"（　）是我国发展新的历史方位，标志着中国特色社会主义事业进入了新的发展阶段。", o:["新时代", "新阶段", "新发展", "新时期"], a:0, n:"新时代是我国发展新的历史方位，标志着中国特色社会主义进入新的发展阶段。", w:["", "「新阶段」多用于「新发展阶段」，说的是发展阶段，不是历史方位。", "「新发展」不是方位表述。", "「新时期」通常指改革开放初期那个阶段。"] },
+  { id:"q017", k:"党的领导", q:"（　）是国家的生命线、人民的幸福线。", o:["党的基本路线", "党的基本方略", "党的基本理论", "党的群众路线"], a:0, n:"党的基本路线是国家的生命线、人民的幸福线。", w:["", "「基本方略」指「十四个坚持」。", "「基本理论」指科学理论体系。", "群众路线是工作路线，不是「生命线、幸福线」所指的基本路线。"] },
+  { id:"q018", k:"中国式现代化", q:"新时代新征程中国共产党的中心任务，就是团结带领全国各族人民（　）、实现第二个百年奋斗目标，以中国式现代化全面推进中华民族伟大复兴。", o:["全面建成小康社会", "全面建设现代化强国", "全面建成社会主义现代化强国", "基本实现现代化"], a:2, n:"中心任务是全面建成社会主义现代化强国、实现第二个百年奋斗目标。", w:["全面建成小康社会是第一个百年目标，已经完成。", "少了「社会主义」，而且时态是「建设」不是「建成」。", "", "「基本实现现代化」是 2035 年的阶段目标。"] },
+  { id:"q019", k:"中国式现代化", q:"（　）是近代以来中国人民的共同梦想，是中国共产党矢志不渝的奋斗目标。", o:["社会主义现代化建设", "中国特色社会主义", "国家富强民族振兴", "实现中华民族伟大复兴"], a:3, n:"实现中华民族伟大复兴是近代以来中国人民的共同梦想。", w:["社会主义现代化建设是任务，不是「共同梦想」的表述。", "中国特色社会主义是道路和主题。", "国家富强、民族振兴只是中国梦本质的一部分，还差「人民幸福」。", ""] },
+  { id:"q020", k:"中国式现代化", q:"中国式现代化既基于自身国情、又借鉴各国经验，既传承历史文化、又融合现代文明，是具有中国特色、符合中国实际的现代化，是强国建设、民族复兴的唯一正确道路。中国式现代化区别于西方现代化的显著标志是（　）。", o:["全体人民共同富裕", "人口规模巨大", "物质文明和精神文明相协调", "人与自然和谐共生"], a:0, n:"全体人民共同富裕是中国式现代化区别于西方现代化的显著标志。", w:["", "人口规模巨大是中国式现代化的特点，不是「区别于西方现代化的显著标志」。", "物质文明和精神文明相协调也是特点之一，但不是题干问的「显著标志」。", "人与自然和谐共生同样只是特点。"] },
+  { id:"q021", k:"党的领导", q:"中国特色社会主义最本质的特征是（　）。", o:["中国共产党的领导", "中国特色社会主义", "社会主义初级阶段", "人民为中心"], a:0, n:"中国特色社会主义最本质的特征是中国共产党领导。", w:["", "中国特色社会主义是道路和理论体系的名称，不是「最本质的特征」。", "社会主义初级阶段是国情判断。", "以人民为中心是立场。"] },
+  { id:"q022", k:"中国式现代化", q:"共同富裕是社会主义的本质要求，是中国式现代化的重要特征。党的十九届五中全会对扎实推动共同富裕作出了重大战略部署，明确提出了推动共同富裕的2035年远景目标，这一目标是（　）。", o:["全体人民共同富裕基本实现", "全体人民共同富裕取得更为明显的实质性进展", "全体人民共同富裕全面实现", "全体人民共同富裕同步实现"], a:1, n:"2035 年远景目标：全体人民共同富裕取得更为明显的实质性进展。", w:["「基本实现」是到本世纪中叶的更高目标，不是 2035 年的远景目标。", "", "「全面实现」不是十九届五中全会的提法。", "共同富裕不是「同步富裕」，没有「同步实现」的说法。"] },
+  { id:"q023", k:"中国式现代化", q:"习近平总书记在中国共产党与世界政党高层对话会上的主旨讲话指出：一个国家走向现代化，既要（　），更要立足本国国情，具有本国特色。", o:["促进物质文明与精神文明协调发展", "实现人与自然和谐共生", "推动全体人民共同富裕", "遵循现代化一般规律"], a:3, n:"既要遵循现代化一般规律，更要立足本国国情、具有本国特色。", w:["物质文明与精神文明协调发展是中国式现代化的特色，不是「一般规律」。", "人与自然和谐共生同样是中国特色。", "共同富裕也是特色，不是一般规律。", ""] },
+  { id:"q024", k:"中国式现代化", q:"中国的现代化建设不能完全照搬西方国家的现代化模式。这是因为独特的（　）共同决定中国必然走适合自己特点的现代化道路。", o:["伦理、道德、习俗", "法律、哲学、文明", "习俗、文化、制度", "文化传统、历史命运、基本国情"], a:3, n:"独特的文化传统、历史命运、基本国情，共同决定中国必然走适合自己特点的现代化道路。", w:["伦理、道德、习俗只是文化表层，不足以决定现代化道路。", "法律、哲学、文明是拼凑的表述，不是规范提法。", "制度是结果不是前提，顺序也反了。", ""] },
+  { id:"q025", k:"中国式现代化", q:"（　）把我国建成富强民主文明和谐美丽的社会主义现代化强国。", o:["从2020年到2035年", "从2020年到2045年", "从2035年到2050年", "从2035年到本世纪中叶"], a:3, n:"从 2035 年到本世纪中叶，把我国建成富强民主文明和谐美丽的社会主义现代化强国。", w:["2020 到 2035 年对应的是「基本实现现代化」。", "2045 年不是二十大设定的时间节点。", "2050 是旧表述，二十大用的是「本世纪中叶」。", ""] },
+  { id:"q026", k:"党的领导", q:"（　）是中国特色社会主义制度的最大优势，是党和国家各项事业发展的根本政治保证。", o:["党的作用", "党的地位", "党的形象", "党的领导"], a:3, n:"党的领导是中国特色社会主义制度的最大优势，是根本政治保证。", w:["「党的作用」不是制度层面的表述。", "「党的地位」也不准确。", "「党的形象」更不是制度优势的表述。", ""] },
+  { id:"q027", k:"党的领导", q:"维护（　），是一个成熟的马克思主义执政党的重大建党原则。", o:["中国特色社会主义制度", "人民当家作主", "全面依法治国", "党中央权威和集中统一领导"], a:3, n:"维护党中央权威和集中统一领导，是一个成熟的马克思主义执政党的重大建党原则。", w:["中国特色社会主义制度范围太大，维护的核心是其中的领导核心。", "人民当家作主是民主的本质。", "全面依法治国是治理方式。", ""] },
+  { id:"q028", k:"党的领导", q:"我国社会主义政治制度优越性的一个突出特点是党总揽全局、协调各方的领导核心作用，形象地说是“众星捧月”，这个“月”就是（　）。", o:["人民", "工人", "知识分子", "中国共产党"], a:3, n:"「众星捧月」的「月」是中国共产党，说的是党总揽全局、协调各方的领导核心作用。", w:["「月」指居于中心、总揽全局的党；人民是党服务的对象，不是这里被捧的中心。", "工人只是人民的一部分。", "知识分子同样只是一部分。", ""] },
+  { id:"q029", k:"党的领导", q:"中国共产党是以（　）为党的根本组织原则和领导制度的马克思主义政党。", o:["社会主义", "民主集中制", "政治协商制度", "党内监督"], a:1, n:"民主集中制是党的根本组织原则和领导制度。", w:["社会主义是制度性质，不是组织原则。", "", "政治协商制度是基本政治制度。", "党内监督是方式，不是根本组织原则。"] },
+  { id:"q030", k:"党的领导", q:"习近平指出：“一定要认清，中国最大的国情就是（　）。什么是中国特色？这就是中国特色。”", o:["人口14亿", "中国共产党的领导", "人均GDP世界第二", "吃饭是个山大的问题"], a:1, n:"中国最大的国情就是中国共产党的领导。", w:["人口多是我国基本国情之一，但题干引的是「最大的国情」。", "", "这个说法本身也不成立。", "不是规范表述。"] },
+  { id:"q031", k:"党的领导", q:"（　）是马克思主义政党第一位的能力。", o:["政治领导力", "思想引领力", "群众组织力", "社会号召力"], a:0, n:"政治领导力是马克思主义政党第一位的能力。", w:["", "思想引领力是党的能力，但不是「第一位」的。", "群众组织力同样不是第一位。", "社会号召力也不是。"] },
+  { id:"q032", k:"党的领导", q:"（　）是中国特色社会主义制度优势的主要来源。", o:["中国共产党的自身优势", "科学社会主义", "社会主义改革开放", "“两个一百年”"], a:0, n:"中国共产党的自身优势是中国特色社会主义制度优势的主要来源。", w:["", "科学社会主义是理论源头，不是制度优势的来源。", "改革开放是路径。", "「两个一百年」是奋斗目标。"] },
+  { id:"q033", k:"党的领导", q:"（　）是中国特色社会主义最本质的特征。", o:["以经济建设为中心", "以人为本", "“五位一体”总体布局", "中国共产党的领导"], a:3, n:"中国特色社会主义最本质的特征是中国共产党领导（与第 21 题同一考点）。", w:["以经济建设为中心是工作中心。", "以人为本是理念。", "「五位一体」是总体布局。", ""] },
+  { id:"q034", k:"以人民为中心", q:"（　）是马克思主义的本质属性和鲜明品格。", o:["实事求是", "科学社会主义", "实践", "人民性"], a:3, n:"人民性是马克思主义的本质属性和鲜明品格。", w:["实事求是是思想路线的核心。", "科学社会主义是理论形态。", "实践是认识论范畴。", ""] },
+  { id:"q035", k:"以人民为中心", q:"坚持以人民为中心，体现了（　）基本原理，是我们党总结历史经验、把握历史规律得出的重要结论。", o:["历史唯物主义", "辩证唯物主义", "科学社会主义", "人类社会发展规律"], a:0, n:"坚持以人民为中心，体现的是历史唯物主义关于人民群众是历史创造者的基本原理。", w:["", "辩证唯物主义讲的是联系、发展、矛盾。", "科学社会主义是理论体系。", "人类社会发展规律是研究对象，不是原理本身。"] },
+  { id:"q036", k:"以人民为中心", q:"（　）是中国共产党的根本政治立场，是我们党区别于其他政党的显著标志。", o:["人民代表大会制度", "人民立场", "人民当家作主", "民主集中制"], a:1, n:"人民立场是党的根本政治立场，是党区别于其他政党的显著标志。", w:["人民代表大会制度是根本政治制度。", "", "人民当家作主是民主的实质。", "民主集中制是组织原则。"] },
+  { id:"q037", k:"以人民为中心", q:"依靠人民创造历史伟业，必须尊重（　）地位。", o:["人民主体", "党的领导", "法治中国", "人民群众"], a:0, n:"依靠人民创造历史伟业，必须尊重人民主体地位。", w:["", "党的领导是保证。", "法治中国是治理目标。", "「尊重人民群众」不搭配，规范表述是尊重人民主体地位。"] },
+  { id:"q038", k:"以人民为中心", q:"习近平指出：“（　）是我们党的生命线和根本工作路线，是我们党永葆青春活力和战斗力的重要传家宝。”", o:["群众路线", "思想路线", "组织路线", "政治路线"], a:0, n:"群众路线是党的生命线和根本工作路线。", w:["", "思想路线是实事求是。", "组织路线讲干部和组织建设。", "政治路线是基本路线那一类。"] },
+  { id:"q039", k:"以人民为中心", q:"江山就是人民，人民就是江山深刻揭示了（　）。", o:["人民与政权之间的辩证关系", "人民与政府之间的辩证关系", "人民与中国共产党之间的辩证关系", "人民与国家主权之间的辩证关系"], a:0, n:"「江山就是人民，人民就是江山」深刻揭示了人民与政权之间的辩证关系。", w:["", "政府只是政权机关的一部分，范围太窄。", "党是领导核心，命题讲的是「江山」（政权）与人民。", "主权是国家的属性，不是命题所指的政权。"] },
+  { id:"q040", k:"以人民为中心", q:"下面关于“在中国共产党领导的社会主义中国，党性与人民性”的观点表述错误的是（　）。", o:["党性寓于人民性之中", "党性和人民性是一致的、统一的", "党性高于人民性", "没有脱离人民性的党性，也没有脱离党性的人民性"], a:2, n:"党性和人民性是一致的、统一的，不存在谁高于谁，故「党性高于人民性」表述错误。", w:["这是正确表述，题干问的是「错误的是」。", "这也是正确表述。", "", "这也是正确表述。"] },
+  { id:"q041", k:"以人民为中心", q:"把人民对美好生活的向往作为奋斗目标，从根本上回答了（　）的问题，是立党为公、执政为民的生动体现，是共产党人始终坚守的政治灵魂和精神支柱。", o:["“满足谁”", "“为了谁”", "“需要谁”", "“依靠谁”"], a:1, n:"把人民对美好生活的向往作为奋斗目标，从根本上回答的是「为了谁」。", w:["「满足谁」不是标准提法。", "", "「需要谁」同样不是。", "「依靠谁」回答的是力量来源，不是奋斗目标。"] },
+  { id:"q042", k:"以人民为中心", q:"（　）是新时代坚持和发展中国特色社会主义的根本立场，是贯穿党治国理政全部活动的一条红线。", o:["把马克思主义基本原理与中国国情相结合", "坚持以人民为中心", "坚持和发展中国特色社会主义", "“五位一体”总体布局"], a:1, n:"坚持以人民为中心是新时代坚持和发展中国特色社会主义的根本立场。", w:["「结合」是方法论要求。", "", "坚持和发展中国特色社会主义是主题。", "「五位一体」是布局。"] },
+  { id:"q043", k:"全面深化改革", q:"（　）是决定当代中国命运的关键一招，也是决定实现“两个一百年”奋斗目标、实现中华民族伟大复兴的关键一招。", o:["中国式现代化", "中国特色社会主义", "改革开放", "小康社会"], a:2, n:"改革开放是决定当代中国命运的关键一招。", w:["中国式现代化是道路，不是「关键一招」。", "中国特色社会主义是主题。", "", "小康社会是阶段性目标。"] },
+  { id:"q044", k:"全面深化改革", q:"我国全面深化改革的总目标是（　）。", o:["完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化", "坚持和完善党的领导、坚持和完善中国特色社会主义制度", "坚持和完善党的领导、推进国家治理体系和治理能力现代化", "坚持党的领导、发展全过程人民民主"], a:0, n:"全面深化改革总目标：完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化。", w:["", "少了「推进国家治理体系和治理能力现代化」这一半。", "把「完善和发展中国特色社会主义制度」换成了「党的领导」，不完整。", "表述拼凑，不是总目标原文。"] },
+  { id:"q045", k:"全面深化改革", q:"（　）是开启改革开放事业的思想前提，也是新时代全面深化改革开放的思想前提。", o:["解放思想", "实事求是", "与时俱进", "开拓创新"], a:0, n:"解放思想是开启改革开放事业的思想前提，也是新时代全面深化改革开放的思想前提。", w:["", "实事求是是思想路线的实质和核心，但「开启改革开放的思想前提」是解放思想。", "与时俱进是要求，不是前提。", "开拓创新也不是「前提」。"] },
+  { id:"q046", k:"全面深化改革", q:"（　）是一个国家现代化的重要标志。", o:["国家治理体系和治理能力现代化", "实现全体人民共同富裕", "社会主义大繁荣大发展", "进入世界发达国家行列"], a:0, n:"国家治理体系和治理能力现代化是一个国家现代化的重要标志。", w:["", "共同富裕是本质要求。", "「大繁荣大发展」不是规范表述。", "「进入发达国家行列」不是我们的目标表述。"] },
+  { id:"q047", k:"全面深化改革", q:"（　）是新时代坚持和发展中国特色社会主义的根本动力。", o:["全面深化改革开放", "共同富裕", "中华民族伟大复兴", "社会主义现代化强国"], a:0, n:"全面深化改革开放是新时代坚持和发展中国特色社会主义的根本动力。", w:["", "共同富裕是目标和本质。", "民族复兴是总目标。", "现代化强国是目标。"] },
+  { id:"q048", k:"全面深化改革", q:"历史唯物主义认为，（　）是推动人类社会发展最活跃最具有革命性的因素。", o:["生产力", "党的领导", "社会变革", "人民群众"], a:0, n:"历史唯物主义认为，生产力是推动人类社会发展最活跃最革命的因素。", w:["", "党的领导是政治保证。", "社会变革是结果。", "人民群众是历史主体，但题干问的是「因素」，标准表述给的是生产力。"] },
+  { id:"q049", k:"高质量发展", q:"坚持和完善社会主义基本经济制度，充分发挥（　）在资源配置中的决定性作用，更好发挥政府作用。", o:["市场", "社会", "政府", "组织"], a:0, n:"使市场在资源配置中起决定性作用，更好发挥政府作用。", w:["", "社会不是资源配置的主体。", "政府是「更好发挥」作用的一方。", "组织更不是。"] },
+  { id:"q050", k:"大国外交", q:"中国坚持对外开放的基本国策，坚定奉行（　）的开放战略。", o:["互利共赢", "不结盟", "“一带一路”倡议", "构建人类命运共同体"], a:0, n:"中国坚定奉行互利共赢的开放战略。", w:["", "不结盟是我国外交方针之一，不是「开放战略」。", "「一带一路」是平台和倡议。", "人类命运共同体是理念。"] },
+  { id:"q051", k:"全面深化改革", q:"坚持和完善中国特色社会主义制度、推进国家治理体系和治理能力现代化，不仅要建立完善的制度体系，还要在不断提高（　）上狠下功夫。", o:["民主与法治", "制度创新和社会和谐", "社会发展和经济增速", "制度执行力和治理能力"], a:3, n:"不仅要建立完善的制度体系，还要在提高制度执行力和治理能力上狠下功夫。", w:["民主与法治是领域，不是这里要「狠下功夫」的能力。", "制度创新和社会和谐不是题干指向的对象。", "与题意相反，本题不是追求增速。", ""] },
+  { id:"q052", k:"全面深化改革", q:"党的十九大提出，到（　）“各方面制度更加完善，国家治理体系和治理能力现代化基本实现”。", o:["2035年", "2030年", "2025年", "2020年"], a:0, n:"到 2035 年各方面制度更加完善，基本实现国家治理体系和治理能力现代化。", w:["", "2030 年不是十九大设定的节点。", "2025 年也不是。", "2020 年已经过去。"] },
+  { id:"q053", k:"高质量发展", q:"（　）是新时代我国经济社会发展的鲜明主题，是全面建设社会主义现代化国家的首要任务。", o:["改革开放", "法治中国建设", "高质量发展", "新发展格局"], a:2, n:"高质量发展是全面建设社会主义现代化国家的首要任务。", w:["改革开放是动力。", "法治中国建设是保障。", "", "新发展格局是路径。"] },
+  { id:"q054", k:"高质量发展", q:"（　）是中国特色社会主义制度的重要支柱，是新时代推动实现高质量发展的制度基础。", o:["社会主义基本经济制度", "社会主义分配制度", "社会主义市场经济体制", "社会主义所有制"], a:0, n:"社会主义基本经济制度是中国特色社会主义制度的重要支柱。", w:["", "分配制度只是基本经济制度的一部分。", "市场经济体制也是其中一部分。", "所有制同样只是组成部分。"] },
+  { id:"q055", k:"高质量发展", q:"（　）是一国经济的立身之本、财富之源，是构筑未来发展战略优势的重要支撑。", o:["实体经济", "虚拟经济", "数字经济", "集体经济"], a:0, n:"实体经济是一国经济的立身之本、财富之源。", w:["", "虚拟经济恰恰是相对面。", "数字经济是新形态。", "集体经济是一种所有制形式。"] },
+  { id:"q056", k:"高质量发展", q:"构建新发展格局，是以习近平同志为核心的党中央积极应对国际国内环境变化、与时俱进提升我国经济发展水平、塑造国际经济合作和竞争新优势作出的战略抉择。这一新发展格局是（　）。", o:["以国内大循环为主体、国内国际双循环相互促进", "以体制机制创新为主体、利用好国际国内两个市场", "以维护产业链、供应链稳定为主体、促进国内经济复苏", "以发展先进制造业为主体、促进产业结构优化升级"], a:0, n:"以国内大循环为主体、国内国际双循环相互促进的新发展格局。", w:["", "只强调体制机制创新和国际市场，丢掉了「双循环」。", "只讲产业链供应链，不是新发展格局的表述。", "只讲制造业，范围太窄。"] },
+  { id:"q057", k:"高质量发展", q:"实体经济是一国经济的立身之本和财富之源，是国家强盛的重要支柱。党的十九大报告指出：建设现代化经济体系必须着力发展实体经济，全面提升实体经济发展水平。我国全面提升实体经济的重点是（　）。", o:["加快发展先进制造业", "深化要素市场化配置改革", "加快人力资本培养力度", "持续推进“三去一降一补”"], a:0, n:"全面提升实体经济的重点是加快发展先进制造业。", w:["", "要素市场化改革是改革任务。", "人力资本属于人才范畴。", "「三去一降一补」是供给侧改革任务。"] },
+  { id:"q058", k:"新发展理念", q:"（　）的新发展理念，相互贯通、相互促进，是具有内在联系的集合体，要统一贯彻，不能顾此失彼，也不能互相代替。", o:["创新、合作、绿色、发展、共赢", "创新、合作、绿色、发展、共享", "创新、协调、合作、开放、共赢", "创新、协调、绿色、开放、共享"], a:3, n:"创新、协调、绿色、开放、共享的新发展理念，是相互贯通、相互促进的集合体。", w:["「合作、发展、共赢」混进来了，五大理念里没有这几个词。", "「合作、发展」同样不是五大理念。", "「合作、共赢」也不对。", ""] },
+  { id:"q059", k:"高质量发展", q:"（　）是我国发展的战略目标，是推动高质量发展、全面提高经济整体竞争力的必然要求。", o:["坚持中国特色社会主义经济", "全面深化改革", "供给侧结构性改革", "建设现代化经济体系"], a:3, n:"建设现代化经济体系是我国发展的战略目标。", w:["「中国特色社会主义经济」不是规范表述。", "全面深化改革是手段。", "供给侧结构性改革是主线。", ""] },
+  { id:"q060", k:"新发展理念", q:"在新发展理念中，（　）注重解决的是社会公平正义问题。", o:["创新发展", "协同发展", "开放发展", "共享发展"], a:3, n:"共享发展注重解决社会公平正义问题，创新发展注重解决发展动力问题。", w:["创新发展解决的是发展动力问题。", "五大理念里是「协调」不是「协同」。", "开放发展解决的是内外联动问题。", ""] },
+  { id:"q061", k:"科教人才", q:"坚持教育强国、科技强国、人才强国一体推进，就能为全面推进中国式现代化开辟发展新领域新赛道、塑造发展新动能新优势，为全面建设社会主义现代化强国奠定更为坚实的基础。实施科教兴国战略，要摆在优先发展的战略地位的是（　）。", o:["科技", "教育", "人才", "技术"], a:1, n:"实施科教兴国战略，教育要摆在优先发展的战略地位。", w:["科技是要自立自强，但不是「优先发展」的那个。", "", "人才是基础，不是优先发展。", "「技术」不是这一组表述里的词。"] },
+  { id:"q062", k:"科教人才", q:"经过长期努力，我国已建成世界上规模最大的教育体系，教育现代化发展总体水平跨入世界中上国家行列。发展教育的根本尺度是（　）。", o:["政府满意", "教师满意", "人民满意", "学生满意"], a:2, n:"人民满意是发展教育的根本尺度。", w:["政府满意不是根本尺度。", "教师满意也不是。", "", "学生满意同样不是。"] },
+  { id:"q063", k:"科教人才", q:"教育兴则国家兴，教育强则国家强，只有把教育搞上去，才能培养高素质人才，才能从根本上增强国家的综合国力。教育的根本任务是（　）。", o:["重视心智", "重视成绩", "重视特长", "立德树人"], a:3, n:"教育的根本任务是立德树人。", w:["重视心智是教育内容，不是根本任务。", "重视成绩恰恰是应试倾向。", "重视特长是培养方式。", ""] },
+  { id:"q064", k:"科教人才", q:"（　）是国家强盛和民族复兴的战略基石，也是构建新发展格局、推动高质量发展、满足人民美好生活需要的内在要求。", o:["建立强大的人民军队", "建立高水平人才队伍", "实现高质量教育", "实现高水平科技自立自强"], a:3, n:"高水平科技自立自强是国家强盛和民族复兴的战略基石。", w:["人民军队属于国防领域。", "人才队伍是人才方面。", "高质量教育是教育方面。", ""] },
+  { id:"q065", k:"科教人才", q:"2021年9月27日至28日，中央人才工作会议在北京举行。中共中央总书记习近平出席会议并发表重要讲话，强调要坚持党管人才，坚持面向世界科技前沿、面向经济主战场、面向国家重大需求、面向人民生命健康，深入实施新时代人才强国战略，全方位培养、引进、用好人才，加快建设（　）。", o:["世界重要人才中心和创新高地", "北京、上海、粤港澳大湾区高水平人才高地", "一批国家实验室和新型研发机构", "中心城市吸引和聚集人才的平台"], a:0, n:"加快建设世界重要人才中心和创新高地。", w:["", "北京、上海、粤港澳是具体区域布局，不是总目标。", "国家实验室是平台载体。", "范围太窄。"] },
+  { id:"q066", k:"科教人才", q:"创新是引领发展的第一动力，必须把创新摆在我国现代化建设全局的核心地位。2020年9 月11日，习近平在《在科学家座谈会上的讲话》中指出，我国经济社会发展和民生改善比过去任何时候都更加需要增强创新这个第一动力，努力实现更多“从0到1”的突破。实现这一突破需要摆在更加突出位置的是（　）。", o:["强化企业创新主体地位", "加快推进引进消化吸收再创新", "提升原始创新能力", "改善科技创新生态"], a:2, n:"实现更多「从 0 到 1」的突破，要把提升原始创新能力摆在更加突出位置。", w:["强化企业创新主体地位是体系问题。", "引进消化吸收再创新恰恰不是「从 0 到 1」。", "", "改善创新生态是环境。"] },
+  { id:"q067", k:"科教人才", q:"全面建设社会主义现代化国家，教育是根本，科技是（　），人才是基础。", o:["核心", "动力", "前提", "关键"], a:3, n:"教育是根本，科技是关键，人才是基础。", w:["「核心」对应的是别的表述，这里是「关键」。", "「动力」也是别的定位。", "「前提」不对。", ""] },
+  { id:"q068", k:"科教人才", q:"落实立德树人根本任务，必须着力解决好培养什么人、怎样培养人、为谁培养人的问题。因为育人的根本在于（　）。", o:["立志", "修心", "齐家", "立德"], a:3, n:"育人的根本在于立德。", w:["立志是修身之始。", "修心不是规范表述。", "齐家是家国层面。", ""] },
+  { id:"q069", k:"科教人才", q:"在着力解决好培养什么人的问题上，习近平总书记指出：“社会主义建设者和接班人的定语是‘社会主义’，这是对培养什么人的（　）规定。”", o:["关键", "本质", "精髓", "内核"], a:1, n:"「社会主义」这一限定是对培养什么人的本质规定。", w:["「关键」不准确。", "", "「精髓」不准确。", "「内核」不是教材用词。"] },
+  { id:"q070", k:"全过程人民民主", q:"中国特色社会主义政治制度是由根本政治制度、基本政治制度、重要政治制度等组成的制度体系。下列选项中，属于根本政治制度的是（　）。", o:["中国共产党领导的多党合作和政治协商制度", "民族区域自治制度", "基层群众自治制度", "人民代表大会制度"], a:3, n:"人民代表大会制度是我国的根本政治制度。", w:["这是基本政治制度（政协），不是根本政治制度。", "民族区域自治也是基本政治制度。", "基层群众自治同样属于基本政治制度。", ""] },
+  { id:"q071", k:"全过程人民民主", q:"全过程人民民主是社会主义民主政治的本质属性，下列对全过程人民民主本质表述正确的是（　）。", o:["过程民主与成果民主的统一", "程序民主与形式民主的统一", "直接民主与间接民主的分制", "人民民主与国家意志的背离"], a:0, n:"全过程人民民主是过程民主与成果民主、程序民主与实质民主、直接民主与间接民主、人民民主与国家意志的统一。", w:["", "不是「形式民主」，全过程人民民主讲的是实质民主。", "「分制」不是规范表述，二者是统一不是分立。", "恰恰相反，全过程人民民主是人民民主与国家意志的统一。"] },
+  { id:"q072", k:"全过程人民民主", q:"全过程人民民主是最广泛、最真实、最管用的民主。下列关于全过程人民民主的说法正确的是（　）", o:["全过程人民民主只是程序民主，不注重实质", "全过程人民民主只是间接民主，没有直接民主", "全过程人民民主是全链条、全方位、全覆盖的民主", "全过程人民民主只适用于特定领域，不是全方位的"], a:2, n:"全过程人民民主是全链条、全方位、全覆盖的民主。", w:["错，全过程人民民主重实质也重程序。", "错，既有直接民主也有间接民主。", "", "错，它是全方位的。"] },
+  { id:"q073", k:"全过程人民民主", q:"统一战线是凝聚人心、汇聚力量的强大法宝。关于统一战线，下列说法正确的是（　）。", o:["统一战线是中国共产党夺取革命胜利的唯一法宝", "统一战线工作范围不包括宗教界人士", "统一战线工作的本质要求是大团结大联合", "统一战线工作对象不包括党外人士"], a:2, n:"统一战线工作的本质要求是大团结大联合。", w:["统一战线是重要法宝，不是「唯一」法宝。", "错，范围包括宗教界人士。", "", "错，党外人士正是统一战线的主要对象。"] },
+  { id:"q074", k:"全过程人民民主", q:"2019年9月20日，习近平在中央政协工作会议暨庆祝中国人民政治协商会议成立70周年大会上的讲话中，提出了新时代加强和改进人民政协工作的总体要求，指出新时代做好人民政协工作的中心环节是（　）。", o:["提高政治协商、民主监督、参政议政水平", "加强思想政治引领，广泛凝聚共识", "发挥人民政协专门协商机构作用", "强化政协委员责任担当"], a:1, n:"新时代人民政协工作的中心环节是加强思想政治引领、广泛凝聚共识。", w:["这是总体要求，不是「中心环节」。", "", "专门协商机构是政协的定位。", "委员责任担当是要求之一。"] },
+  { id:"q075", k:"全过程人民民主", q:"实行人民民主，保证人民当家作主，实现形式是丰富多样的。经过长期探索，我国在通过依法选举让人民的代表来参与国家生活和社会生活管理的同时，找到了一种保证人民在日常政治生活中有广泛持续深入参与权利的特有民主形式，这一特有民主形式是（　）。", o:["谈判民主", "协商民主", "票决民主", "竞争性民主"], a:1, n:"协商民主是保证人民在日常政治生活中有广泛持续深入参与权利的特有民主形式。", w:["「谈判民主」不是我国特有的民主形式。", "", "「票决民主」只对应选举环节。", "「竞争性民主」是西方话语。"] },
+  { id:"q076", k:"全过程人民民主", q:"我国的全过程人民民主是全链条、全方位、（　）的民主。", o:["全监督", "全参与", "全覆盖", "全贯通"], a:2, n:"全过程人民民主是全链条、全方位、全覆盖的民主。", w:["固定表述是「全覆盖」，没有「全监督」。", "「全参与」也不是规范提法。", "", "「全贯通」同样不是。"] },
+  { id:"q077", k:"全过程人民民主", q:"（　）是社会主义的生命，没有民主就没有社会主义。", o:["人民民主", "人民当家作主", "以人民为中心", "坚持人民主体地位"], a:0, n:"人民民主是社会主义的生命，没有民主就没有社会主义。", w:["", "人民当家作主是民主的实质，不是「生命」。", "以人民为中心是立场。", "坚持人民主体地位是原则。"] },
+  { id:"q078", k:"全过程人民民主", q:"社会主义民主的实质是（　）。", o:["民主集中制", "人民当家作主", "人民代表大会制度", "中华民族大团结"], a:1, n:"社会主义民主的实质是人民当家作主。", w:["民主集中制是组织原则。", "", "人民代表大会制度是制度载体。", "民族大团结是民族关系。"] },
+  { id:"q079", k:"全面依法治国", q:"（　）是坚持和发展中国特色社会主义的本质要求和重要保障，必须坚持党的领导，坚持中国特色社会主义制度，贯彻中国特色社会主义法治理论。", o:["全面依法治国", "全过程人民民主", "共享发展理念", "全面深化改革"], a:0, n:"全面依法治国是坚持和发展中国特色社会主义的本质要求和重要保障。", w:["", "全过程人民民主是民主建设。", "共享发展是发展理念。", "全面深化改革是改革。"] },
+  { id:"q080", k:"全面依法治国", q:"中国特色社会主义法治体系，本质上是（　）。", o:["全面依法治国的总目标", "中国特色社会主义制度的法律表现形式", "中国特色社会主义治理体系", "中国特色社会主义治理能力"], a:1, n:"中国特色社会主义法治体系本质上是中国特色社会主义制度的法律表现形式。", w:["总目标是「建设中国特色社会主义法治体系、建设社会主义法治国家」，位置不同。", "", "治理体系是治理范畴，不是法治体系的本质。", "治理能力同理。"] },
+  { id:"q081", k:"全面依法治国", q:"全面推进依法治国，涉及立法、执法、司法、守法等各个方面，涉及中国特色社会主义事业“五位一体”总体布局的各个领域，必须加强顶层设计、统筹谋划，在实际工作中必须有一个总揽全局、牵引各方的总抓手。全面依法治国的总抓手是（　）。", o:["坚持依法治国和以德治国相结合", "建设中国特色社会主义法治体系", "坚持有法可依、有法必依、执法必严、违法必究", "坚持科学立法、严格执法、公正司法、全民守法"], a:1, n:"全面依法治国的总抓手是建设中国特色社会主义法治体系。", w:["依法治国和以德治国相结合是原则。", "", "十六字方针是基本要求。", "科学立法、严格执法、公正司法、全民守法是四个环节。"] },
+  { id:"q082", k:"全面依法治国", q:"党的十八大以来，以习近平同志为核心的党中央从坚持和发展中国特色社会主义的全局和战略高度（　），把全面依法治国纳入“四个全面”战略布局，推动建设社会主义法治国家取得历史性成就。", o:["系统法治、集成法治、定位法治", "布局法治、提升法治、完善法治", "定位法治、布局法治、厉行法治", "强化法治、厉行法治、提升法治"], a:2, n:"从全局和战略高度定位法治、布局法治、厉行法治。", w:["「系统法治、集成法治」不是这个搭配。", "「布局法治、提升法治」顺序和用词都不对。", "", "「强化法治」不在这一组里。"] },
+  { id:"q083", k:"全面依法治国", q:"完善中国特色社会主义法律体系，要抓住立法质量这个关键，深入推进（　）。", o:["科学立法、民主立法、依法立法", "系统立法、科学立法、道德立法", "民主立法、专业立法、快速立法", "组织立法、依法立法、部门立法"], a:0, n:"抓住立法质量这个关键，深入推进科学立法、民主立法、依法立法。", w:["", "「道德立法」不是立法原则。", "「快速立法」不是规范表述。", "「部门立法」恰恰是要防止的。"] },
+  { id:"q084", k:"全面依法治国", q:"中国特色社会主义法治理论是中国特色社会主义法治体系的理论指导和学理支撑，是全面推进依法治国的（　）。", o:["行动指南", "科学指导", "规律认识", "根本保障"], a:0, n:"中国特色社会主义法治理论是全面推进依法治国的行动指南。", w:["", "「科学指导」不准确。", "「规律认识」不准确。", "「根本保障」对应的是别的定位。"] },
+  { id:"q085", k:"全面依法治国", q:"（　）是国家的根本法，是治国安邦的总章程，是党和人民意志的集中体现，是国家各种规章制度和法律法规的总依据。", o:["刑法", "民法", "行政法", "宪法"], a:3, n:"宪法是国家的根本法、治国安邦的总章程。", w:["刑法是部门法。", "民法是部门法。", "行政法也是部门法。", ""] },
+  { id:"q086", k:"全面依法治国", q:"（　）是中国特色社会主义法治之魂，是我们的法治同西方资本主义国家的法治最大的区别。", o:["坚持从中国实际出发", "坚持法律面前人人平等", "坚持中国共产党的领导", "坚持法律和道德相辅相成"], a:2, n:"坚持中国共产党的领导是中国特色社会主义法治之魂，是与西方法治最大的区别。", w:["从中国实际出发是原则之一，但不是「法治之魂」。", "法律面前人人平等是基本原则。", "", "法律和道德相辅相成讲的是德治与法治的关系。"] },
+  { id:"q087", k:"文化自信", q:"（　）把涉及国家、社会、公民的价值要求融为一体，回答了我们要建设什么样的国家、建设什么样的社会、培育什么样的公民的重大问题。", o:["社会主义文化发展道路", "社会主义核心价值观", "社会主义文化自信", "文化体制机制改革"], a:1, n:"社会主义核心价值观把国家、社会、公民的价值要求融为一体。", w:["文化发展道路是路径。", "", "文化自信是精神状态和力量。", "体制机制改革是手段。"] },
+  { id:"q088", k:"文化自信", q:"文艺是民族精神的火炬，是时代前进的号角。社会主义文艺是人民的文艺，文艺和文艺工作的出发点和落脚点是（　）。", o:["满足人民物质生活需求", "满足人民精神文化需求", "满足人民政治生活需求", "满足人民生态文明需求"], a:1, n:"社会主义文艺是人民的文艺，出发点和落脚点是满足人民精神文化需求。", w:["物质生活需求属于经济建设。", "", "政治生活需求属于民主政治。", "生态文明需求属于生态领域。"] },
+  { id:"q089", k:"文化自信", q:"（　）是文化的生命所在，是文化的本质特征。", o:["创新创造", "统一性", "包容性", "互鉴性"], a:0, n:"创新创造是文化的生命所在，是文化的本质特征。", w:["", "统一性是中华文明的突出特性，但不是「文化的生命」。", "包容性同样是突出特性。", "互鉴性也不是「生命所在」。"] },
+  { id:"q090", k:"文化自信", q:"建设社会主义文化强国、推动社会主义文化繁荣兴盛，关键在于（　）。", o:["坚持社会主义文化发展道路", "积极践行社会主义核心价值观", "坚定中国特色社会主义文化自信", "深化文化体制机制改革"], a:2, n:"建设社会主义文化强国，关键在于坚定中国特色社会主义文化自信。", w:["文化发展道路是路径。", "核心价值观是灵魂。", "", "体制机制改革是动力。"] },
+  { id:"q091", k:"文化自信", q:"新闻舆论工作有鲜明的意识形态属性，（　）是做好新闻舆论工作的第一位要求。", o:["坚持正确的政治方向", "坚持及时准确性", "坚持中国特色社会主义", "坚持实事求是原则"], a:0, n:"新闻舆论工作有鲜明的意识形态属性，坚持正确的政治方向是第一位要求。", w:["", "及时准确是业务要求。", "「坚持中国特色社会主义」太宽。", "实事求是是思想路线。"] },
+  { id:"q092", k:"文化自信", q:"文化软实力集中体现了一个国家基于文化而具有的凝聚力和生命力，以及由此产生的吸引力和影响力。提高国家文化软实力需要强大的国际传播能力。我国加强国际传播能力建设的重要任务是（　）。", o:["加快发展新型文化业态", "推进中华传统文化创造性转化、创新性发展", "推进社会主义先进文化深入人心，激发全民族文化创造活力", "讲好中国故事，传播好中国声音，展示真实、立体、全面的中国"], a:3, n:"加强国际传播能力建设的重要任务是讲好中国故事、传播好中国声音。", w:["新型文化业态是产业层面。", "传统文化转化是传承层面。", "先进文化深入人心是国内传播。", ""] },
+  { id:"q093", k:"文化自信", q:"习近平在纪念五四运动100周年大会上的讲话中指出：“爱国主义是我们民族精神的核心，是中华民族团结奋斗、自强不息的精神纽带。”对每一个中国人来说，爱国是本分，也是职责，是心之所系、情之所归。对新时代中国青年来说，热爱祖国是立身之本、成才之基。当代中国爱国主义的本质就是（　）。", o:["坚持爱国和爱党、爱社会主义高度统一", "维护社会和谐和民族平等的统一", "对民族和文化的归属感、认同感的统一", "坚持立足民族和面向世界的统一"], a:0, n:"当代中国爱国主义的本质是坚持爱国和爱党、爱社会主义高度统一。", w:["", "社会和谐、民族平等不是「爱国主义的本质」。", "归属感、认同感是基础，不是本质。", "立足民族、面向世界是视野。"] },
+  { id:"q094", k:"文化自信", q:"2019年11月，中共中央、国务院印发的《新时代爱国主义教育实施纲要》指出，爱国主义是中华民族的民族心、民族魂，是中华民族最重要的精神财富，是中国人民和中华民族维护民族独立和民族尊严的强大精神动力。青少年进行爱国主义教育的主阵地是（　）。", o:["手机和互联网", "精品读物", "思想政治理论课", "传统节日纪念活动"], a:2, n:"思想政治理论课是青少年爱国主义教育的主阵地。", w:["手机和互联网是渠道，不是主阵地。", "精品读物是载体。", "", "传统节日是活动形式。"] },
+  { id:"q095", k:"文化自信", q:"中华优秀传统文化是中华文明的智慧结晶和精华所在，是中华民族的根和魂。要坚持把马克思主义基本原理同中华优秀传统文化相结合，推动中华优秀传统文化创造性转化、（　）。", o:["创新性发展", "科学性发展", "根本性发展", "全面性发展"], a:0, n:"推动中华优秀传统文化创造性转化、创新性发展。", w:["", "「科学性发展」不是规范表述。", "「根本性发展」也不是。", "「全面性发展」同样不是。"] },
+  { id:"q096", k:"民生与社会治理", q:"社会保障是保障和改善民生、维护社会公平、增进人民福祉的基本制度保障，是促进经济社会发展、实现广大人民群众共享改革发展成果的重要制度安排，（　）是新时代加强社会建设的重要着力点。", o:["健全和完善社会保障体系", "保障和改善民生", "坚持以人民为中心", "人民健康"], a:0, n:"健全和完善社会保障体系是新时代加强社会建设的重要着力点。", w:["", "保障和改善民生是总任务，题干已经说了。", "以人民为中心是立场。", "人民健康是优先发展战略。"] },
+  { id:"q097", k:"民生与社会治理", q:"发展是解决民生问题的“总钥匙”，民生是发展的“指南针”。要在发展过程中始终注重民生、保障民生、改善民生，根据经济发展和财力状况，逐步提高人民生活水平，让群众得到更多看得见、摸得着的实惠，不断厚植民生福祉。保障和改善民生的重要前提是（　）。", o:["正确把握民生和发展的关系", "坚守底线、突出重点、完善制度、引导预期", "解决人民群众最关心最直接最现实的利益问题", "坚持尽力而为、量力而行"], a:0, n:"保障和改善民生的重要前提是正确把握民生和发展的关系。", w:["", "这是工作方针。", "这是着力点。", "这是原则（第 99 题考的就是它）。"] },
+  { id:"q098", k:"民生与社会治理", q:"近年来，为了缩小我国居民在收入分配方面存在的差距，党和政府做出了巨大的努力，如提高个税起征点、提高企业退休人员基本养老金、提高国家扶贫标准和城乡低保补助水平等，这些举措体现了（　）。", o:["初次分配注重效率", "再次分配更加注重公平", "劳动报酬在初次分配中比重提高", "各种生产要素都能按贡献参与分配"], a:1, n:"再分配更加注重公平，题中举措都属于再分配环节。", w:["初次分配注重效率，与题干措施对不上。", "", "劳动报酬比重属于初次分配。", "要素按贡献分配也是初次分配机制。"] },
+  { id:"q099", k:"民生与社会治理", q:"我国的社会主义建设坚持在发展中增进民生福祉，表现为在经济社会发展过程中注重民生、保障民生和改善民生。关于保障和改善民生需要坚持的重要方针表述准确的是（　）。", o:["全力而为、急功近利", "不顾实际、拼命干", "尽力而为、量力而行", "埋头苦干、实干巧干"], a:2, n:"保障和改善民生要坚持尽力而为、量力而行。", w:["「急功近利」恰恰是要反对的。", "「不顾实际」是反例。", "", "「埋头苦干」是作风，不是方针。"] },
+  { id:"q100", k:"民生与社会治理", q:"加强和创新社会治理，就是要在党的领导下，以政府为主导，以（　）参与为基础，以维护人民群众根本利益为核心，推动社会稳定有序发展。", o:["个体", "社会多元主体", "企业", "社会组织"], a:1, n:"以社会多元主体参与为基础。", w:["个体只是多元主体之一。", "", "企业也只是一类。", "社会组织同样只是一类。"] },
+  { id:"q101", k:"民生与社会治理", q:"新时代加强和创新社会治理，探索符合中国社会发展实际、更可持续的中国特色社会主义治理之路，要坚持（　）相结合。", o:["系统治理、依法治理、综合治理、源头治理", "单一治理、依法治理、综合治理、源头治理", "系统治理、依法治理、分散治理、源头治理", "单一治理、依法治理、综合治理、重点治理"], a:0, n:"坚持系统治理、依法治理、综合治理、源头治理相结合。", w:["", "「单一治理」与「系统」对立。", "「分散治理」与「综合」对立。", "「单一」「重点」都不成体系。"] },
+  { id:"q102", k:"民生与社会治理", q:"社会治理是国家治理的重要领域，社会治理现代化是推进国家治理体系和治理能力现代化的重要内容。我国所要打造的社会治理新格局是（　）。", o:["党委领导、政府负责、社会协同、公众参与、法治保障", "政府治理和社会调节、居民自治良性互动", "共建共治共享", "社会化、法治化、智能化、专业化"], a:2, n:"打造共建共治共享的社会治理新格局。", w:["这是社会治理体制（二十字），不是「新格局」。", "这是政府治理与社会调节的关系。", "", "这是治理水平的要求。"] },
+  { id:"q103", k:"生态文明", q:"（　）是关系中华民族永续发展的根本大计。", o:["生态文明建设", "保护环境", "绿色低碳", "生物多样性"], a:0, n:"生态文明建设是关系中华民族永续发展的根本大计。", w:["", "保护环境是生态文明的具体工作。", "绿色低碳是发展方式。", "生物多样性是具体议题。"] },
+  { id:"q104", k:"生态文明", q:"应对生态环境挑战，必须摒弃“单边主义”“极端利己主义”“甩锅推责”，打造（　）的全球生态治理体系。", o:["命运与共", "携手合作", "多元共治", "美丽世界"], a:2, n:"打造多元共治的全球生态治理体系，摒弃单边主义、极端利己主义和甩锅推责。", w:["「命运与共」是共同体话语，不是本题要的治理格局。", "「携手合作」是态度，不是体系特征。", "", "「美丽世界」是目标愿景。"] },
+  { id:"q105", k:"生态文明", q:"习近平指出：“绿色发展，就其要义来讲，是要解决好（　）问题。”", o:["生态环境保护", "人与自然和谐共生", "生物多样性", "美丽中国建设"], a:1, n:"绿色发展就其要义来讲，是要解决好人与自然和谐共生问题。", w:["生态环境保护是领域和对象。", "", "生物多样性是具体议题。", "美丽中国建设是目标。"] },
+  { id:"q106", k:"生态文明", q:"生态文明建设是重大经济问题，也是关系党的使命宗旨的重大政治问题、关系民生福祉的重大社会问题。在下列选项中，对高度重视生态文明建设表述最为准确的是（　）。", o:["把生态文明建设摆在经济建设的首位", "把生态文明建设摆在政治建设的首位", "把生态文明建设摆在全局工作的突出位置", "把生态文明建设摆在社会建设的首位"], a:2, n:"把生态文明建设摆在全局工作的突出位置。", w:["摆在经济建设首位不对。", "摆在政治建设首位也不对。", "", "摆在社会建设首位同样不对。"] },
+  { id:"q107", k:"生态文明", q:"习近平指出：“（　）是最公平的公共产品，是最普惠的民生福祉。”", o:["生活环境", "社会福利", "土地", "良好的生态环境"], a:3, n:"良好的生态环境是最公平的公共产品，是最普惠的民生福祉。", w:["「生活环境」太窄。", "社会福利是分配问题。", "土地是资源要素。", ""] },
+  { id:"q108", k:"生态文明", q:"（　），是全面建设社会主义现代化国家的重要目标，也是满足人民日益增长的优美生态环境需要的必然要求。", o:["建设美丽中国", "推进碳达峰碳中和", "推动产业结构优化调整", "推动各类资源节约集约利用"], a:0, n:"建设美丽中国是全面建设社会主义现代化国家的重要目标。", w:["", "碳达峰碳中和是路径和目标之一。", "产业结构调整是手段。", "资源节约集约是要求。"] },
+  { id:"q109", k:"生态文明", q:"大自然是人类赖以生存发展的基本条件，（　）是全面建设社会主义现代化国家的内在要求。", o:["尊重自然、融入自然、改造自然", "尊重自然、顺应自然、保护自然", "顺应自然、改造自然、融入自然", "融入自然、保护自然、尊重自然"], a:1, n:"尊重自然、顺应自然、保护自然，是全面建设社会主义现代化国家的内在要求。", w:["「改造自然」与尊重、顺应相矛盾。", "", "顺序和用词都不对。", "同样不是规范表述。"] },
+  { id:"q110", k:"生态文明", q:"发达国家和发展中国家处于不同发展阶段，在环境问题上的历史责任和现实能力存在差异，因此要坚持（　）的责任原则。", o:["完全一致的", "有区别的", "共同但有区别的", "完全不一样的"], a:2, n:"坚持共同但有区别的责任原则。", w:["「完全一致」忽视了发展阶段差异。", "「有区别的」丢掉了「共同」。", "", "「完全不一样」等于否定共同责任。"] },
+  { id:"q111", k:"国家安全", q:"2014年4月15日，习近平总书记在中央国家安全委员会第一次会议上提出，要坚持总体国家安全观，走出一条中国特色国家安全道路。总体国家安全观是新时代国家安全工作的基本遵循。国家安全的根本是（　）。", o:["经济安全", "人民安全", "政治安全", "军事安全"], a:2, n:"国家安全的根本是政治安全。", w:["经济安全是基础。", "人民安全是宗旨。", "", "军事安全是保障。"] },
+  { id:"q112", k:"国家安全", q:"（　）是应对国家安全形势新变化新趋势的战略选择，是全面贯彻落实总体国家安全观的重大举措。", o:["统筹稳定和发展", "构建新发展格局", "构建新安全格局", "建立强大的军队"], a:2, n:"构建新安全格局是应对国家安全形势新变化新趋势的战略选择。", w:["统筹发展和安全是要求。", "新发展格局是经济范畴。", "", "建设强大军队是国防。"] },
+  { id:"q113", k:"国家安全", q:"坚定不移走中国特色国家安全道路，加快构建统筹各领域安全的新安全格局，统筹发展和安全，把维护（　）放在首要位置，守好重点领域国家安全的主阵地、主战场。", o:["政治安全", "军事安全", "文化安全", "经济安全"], a:0, n:"把维护政治安全放在首要位置。", w:["", "军事安全是重点领域，但不是「首要位置」。", "文化安全同样不是首要。", "经济安全是基础。"] },
+  { id:"q114", k:"国家安全", q:"构建统筹各领域安全的新安全格局，要聚焦重点、抓纲带目，统筹推进各重点领域国家安全工作。人民群众安全感的晴雨表是（　）。", o:["国土安全", "经济安全", "社会安全", "生物安全"], a:2, n:"社会安全是人民群众安全感的晴雨表。", w:["国土安全不是晴雨表。", "经济安全也不是。", "", "生物安全同样不是。"] },
+  { id:"q115", k:"国家安全", q:"党的十八大以来，为了更好地适应我国国家安全面临的新形势新任务实现国家长治久安，我们党明确提出了总体国家安全观。总体国家安全观的宗旨是（　）。", o:["政治安全", "经济安全", "人民安全", "军事、文化、社会安全"], a:2, n:"总体国家安全观以人民安全为宗旨，以政治安全为根本。", w:["政治安全是根本。", "经济安全是基础。", "", "这三项是保障和支撑。"] },
+  { id:"q116", k:"国家安全", q:"意识形态事关举什么旗、走什么路的重大问题，维护意识形态安全，就是要（　）。", o:["落实意识形态工作责任制", "及时掌握意识形态形势和动态", "毫不动摇坚持和巩固马克思主义在意识形态领域的指导地位", "毫不动摇坚持和完善人民代表大会制度"], a:2, n:"维护意识形态安全，毫不动摇坚持和巩固马克思主义在意识形态领域的指导地位。", w:["落实责任制是工作要求。", "掌握动态也是工作要求。", "", "人民代表大会制度是政治制度，不是意识形态。"] },
+  { id:"q117", k:"国家安全", q:"制度稳则国家稳，维护制度安全，就是要（　）。", o:["毫不动摇坚持和巩固马克思主义在意识形态领域的指导地位", "毫不动摇坚持和完善人民代表大会制度", "推进国家治理体系和治理能力现代化", "毫不动摇坚持和完善中国特色社会主义制度"], a:3, n:"维护制度安全，毫不动摇坚持和完善中国特色社会主义制度。", w:["这是意识形态安全的表述。", "人大制度是根本政治制度，不是「制度安全」的整体。", "推进治理现代化是路径。", ""] },
+  { id:"q118", k:"国家安全", q:"（　）是保障国家安全的治本之策。", o:["健全国家安全体系、加强国家安全制度建设", "增强维护国家安全能力", "增加经费投入", "维护我国海外利益安全"], a:0, n:"健全国家安全体系、加强国家安全制度建设，是保障国家安全的治本之策。", w:["", "增强能力是能力建设，不是「治本之策」。", "增加经费太窄。", "海外利益只是一个领域。"] },
+  { id:"q119", k:"国防和军队", q:"（　）是保证，关系军队的性质、宗旨、本色。", o:["听党指挥", "能打胜仗", "作风优良", "纪律严明"], a:2, n:"作风优良是保证，关系军队的性质、宗旨、本色。", w:["听党指挥是灵魂。", "能打胜仗是核心。", "", "「纪律严明」不在「三句话」里。"] },
+  { id:"q120", k:"国防和军队", q:"如期实现建军一百年奋斗目标，加快把人民军队建成世界一流军队，是全面建设社会主义现代化国家的战略要求。作为建军之本、强军之魂的是（　）。", o:["全面加强练兵备战", "党对人民军队的绝对领导", "建设强大军队", "军委主席负责制"], a:1, n:"党对人民军队的绝对领导是建军之本、强军之魂。", w:["练兵备战是任务。", "", "建设强大军队是目标。", "军委主席负责制是制度（第 125 题考它）。"] },
+  { id:"q121", k:"国防和军队", q:"新的征程上，开创国防和军队现代化新局面，必须全面推进政治建军、改革强军、科技强军、人才强军依法治军，加快把人民军队建设成为世界一流军队，以更强大的能力、更可靠的手段捍卫国家主权、安全、发展利益。其中，作为人民军队立军之本的是（　）。", o:["政治建军", "改革强军", "科技强军", "人才强军"], a:0, n:"政治建军是人民军队的立军之本。", w:["", "改革强军是必由之路。", "科技强军是动力。", "人才强军是支撑。"] },
+  { id:"q122", k:"国防和军队", q:"加快推进国防和军队现代化，既需要坚持党对人民军队的绝对领导，也需要坚持政治建军、改革强军、科技强军、人才强军、（　）。", o:["依规治军", "以德治军", "依法治军", "以严治军"], a:2, n:"依法治军。", w:["「依规治军」不是规范表述。", "「以德治军」也不是。", "", "「以严治军」同样不是。"] },
+  { id:"q123", k:"国防和军队", q:"（　）是核心战斗力，是军事发展中最活跃、最具革命性的因素。", o:["政治", "思想", "理念", "科技"], a:3, n:"科技是核心战斗力，是军事发展中最活跃、最具革命性的因素。", w:["政治不是「核心战斗力」。", "思想也不是。", "理念同样不是。", ""] },
+  { id:"q124", k:"国防和军队", q:"（　）是核心，反映军队的根本职能和军队建设的根本指向。", o:["听党指挥", "能打胜仗", "作风优良", "纪律严明"], a:1, n:"能打胜仗是核心，反映军队的根本职能和军队建设的根本指向。", w:["听党指挥是灵魂。", "", "作风优良是保证。", "纪律严明不在「三句话」里。"] },
+  { id:"q125", k:"国防和军队", q:"坚持党对人民军队的绝对领导必须有一套制度作保证，其中（　）是坚持党对人民军队绝对领导的根本制度和根本实现形式，在党领导军队的一整套制度体系中处于最高层次、居于统领地位。", o:["军委主席负责制", "党委（支部）统一的集体领导", "政治委员制", "政治机关制"], a:0, n:"军委主席负责制是坚持党对人民军队绝对领导的根本制度和根本实现形式。", w:["", "党委集体领导是制度之一，但不在最高层次。", "政治委员制是具体制度。", "政治机关制也是具体制度。"] },
+  { id:"q126", k:"一国两制", q:"（　）是香港、澳门回归后保持长期繁荣稳定的最佳制度安排。", o:["“和平统一”", "“一国两制”", "高度自治", "资本主义制度"], a:1, n:"「一国两制」是香港、澳门回归后保持长期繁荣稳定的最佳制度安排。", w:["「和平统一」是方针目标，不是制度安排。", "", "高度自治是「一国两制」的内涵之一。", "资本主义制度是港澳保留的制度。"] },
+  { id:"q127", k:"一国两制", q:"准确把握“一国两制”的科学内涵，需要准确理解坚持中央全面管治权和保障特别行政区高度自治权相统一的含义。下列关于中央全面管治权和保障特别行政区高度自治权的关系说法错误的是（　）。", o:["全面管治权和高度自治权在本质上是统一的", "高度自治权就是完全自治权", "高度自治权是中央行使全面管治权的体现", "全面管治权是授权高度自治的基础"], a:1, n:"高度自治权不是完全自治权，故此项表述错误。", w:["这是正确表述，题干问的是「错误的是」。", "", "这也是正确表述。", "这也是正确表述。"] },
+  { id:"q128", k:"一国两制", q:"“一国两制”伟大构想，最早是针对（　）提出来的。", o:["台湾问题", "香港问题", "澳门问题", "南海问题"], a:0, n:"「一国两制」伟大构想最早是针对台湾问题提出来的。", w:["", "香港问题在构想提出时还不是现实议题。", "澳门问题同理。", "南海问题与「一国两制」无关。"] },
+  { id:"q129", k:"一国两制", q:"“一国两制”是中国共产党领导人民实现祖国和平统一的一项重要制度，是国家的一项基本国策。“一国两制”的根本宗旨是（　）。", o:["依法治港治澳", "保证香港澳门的资本主义制度长期不变", "保证“爱国者治港”“爱国者治澳”", "维护国家主权、安全、发展利益"], a:3, n:"「一国两制」的根本宗旨是维护国家主权、安全、发展利益。", w:["依法治港治澳是方式。", "资本主义制度长期不变是承诺。", "「爱国者治港」是原则。", ""] },
+  { id:"q130", k:"一国两制", q:"依法治港治澳，是全面依法治国的应有之义，是全面准确贯彻“一国两制”方针的自由之路。（　）是国家根本大法，是特别行政区制度的法律渊源。", o:["宪法", "选举法", "立法法", "基本法"], a:0, n:"宪法是国家根本大法，是特别行政区制度的法律渊源。", w:["", "选举法是具体法律。", "立法法也是具体法律。", "基本法是特别行政区的宪制性法律，但「国家根本大法」是宪法。"] },
+  { id:"q131", k:"一国两制", q:"解决台湾问题、实现祖国完全统一，是全体中华儿女共同愿望，是中华民族根本利益所在。党的十八大以来，在以习近平同志为核心的党中央坚强领导下，在两岸同胞共同努力下，两岸关系取得重要积极成果。两岸关系和平发展的政治基础是（　）。", o:["坚持“九二共识”，反对台独", "相互尊重，求同存异", "增强两岸同胞的民族认同、文化认同、国家认同", "深化两岸利益融合，共创两岸互利双赢，增进两岸同胞福祉"], a:0, n:"坚持「九二共识」、反对「台独」是两岸关系和平发展的政治基础。", w:["", "相互尊重、求同存异是态度。", "三个认同是基础性工作。", "利益融合是路径。"] },
+  { id:"q132", k:"一国两制", q:"1997年7月1日，中国政府对香港恢复行使主权，香港特别行政区成立，香港特别行政区基本法开始实施。香港进入“一国两制”“港人治港”高度自治的历史新纪元。香港特别行政区的高度自治权是（　）。", o:["特别行政区的完全自治", "中央授权之外的剩余权力", "特别行政区本身固有的权力", "中央授予的地方事务管理权"], a:3, n:"特别行政区的高度自治权是中央授予的地方事务管理权，不是其固有的或剩余的权力。", w:["「完全自治」是错误理解。", "「剩余权力」也不成立。", "「固有权力」同样不对。", ""] },
+  { id:"q133", k:"大国外交", q:"进入新时代，我国面临的国际环境和外交工作担负的使命任务发生新变化，我国对外工作需要呈现新气象、实现新作为。我国对外工作的出发点和落脚点是（　）。", o:["构建人类命运共同体", "实现中华民族伟大复兴", "建立新的政治经济新秩序", "维护国家主权、安全、发展利益"], a:3, n:"我国对外工作的出发点和落脚点是维护国家主权、安全、发展利益。", w:["人类命运共同体是理念。", "民族复兴是总目标。", "建立新秩序是主张。", ""] },
+  { id:"q134", k:"大国外交", q:"（　），是我们党根据时代发展潮流和我国根本利益作出的战略抉择，是新时代中国外交的基本原则。", o:["维护世界和平", "坚持合作共赢", "构建人类命运共同体", "坚持走和平发展道路"], a:3, n:"坚持走和平发展道路，是新时代中国外交的基本原则。", w:["维护世界和平是结果。", "合作共赢是原则之一。", "人类命运共同体是总目标。", ""] },
+  { id:"q135", k:"大国外交", q:"（　）是中国共产党的一个创举，也是中国外交的力量源泉。", o:["经济外交", "人民外交", "军事外交", "大国外交"], a:1, n:"人民外交是中国共产党的一个创举，也是中国外交的力量源泉。", w:["经济外交是领域。", "", "军事外交是领域。", "大国外交是布局。"] },
+  { id:"q136", k:"大国外交", q:"（　），是当代中国共产党人回答和解决关乎人类前途命运的时代之问的中国方案，是应对人类共同挑战、建设更加繁荣美好世界的人间正道，也是新时代对外工作的总目标。", o:["“一带一路”", "推动构建人类命运共同体", "美丽世界", "合作共赢"], a:1, n:"推动构建人类命运共同体是新时代对外工作的总目标。", w:["「一带一路」是平台和抓手。", "", "「美丽世界」是「五个世界」之一。", "合作共赢是原则。"] },
+  { id:"q137", k:"大国外交", q:"建设（　）的世界，就要坚持交流互鉴，促进和而不同、兼收并蓄的文明交流，推动人类文明实现创造性发展。", o:["美丽清洁", "共同繁荣", "开放包容", "普遍安全"], a:2, n:"建设开放包容的世界，就要坚持交流互鉴。", w:["「美丽清洁」对应的是生态。", "「共同繁荣」对应的是发展。", "", "「普遍安全」对应的是安全。"] },
+  { id:"q138", k:"党的建设", q:"新时代党的建设的鲜明主题是（　）。", o:["加强政治建设", "加强思想建设", "全面从严治党", "加强制度建设"], a:2, n:"全面从严治党是新时代党的建设的鲜明主题。", w:["政治建设是统领。", "思想建设是基础。", "", "制度建设是保障。"] },
+  { id:"q139", k:"党的建设", q:"党的作风就是党的形象，关系人心向背，关系党的生死存亡。作风问题的核心是（　）。", o:["严明党的政治纪律", "反腐败", "党同人民群众的关系问题", "反对官僚主义"], a:2, n:"作风问题的核心是党同人民群众的关系问题。", w:["政治纪律是纪律要求。", "反腐败是斗争。", "", "官僚主义是一种具体作风问题。"] },
+  { id:"q140", k:"党的建设", q:"把（　）作为一项伟大工程来推进，是我们党的一大创举，是我们党领导人民进行伟大社会革命的重要法宝。", o:["党的建设", "统一战线", "武装斗争", "伟大斗争"], a:0, n:"把党的建设作为一项伟大工程来推进，是我们党的一大创举。", w:["", "统一战线是法宝，但不是「伟大工程」。", "武装斗争是革命时期的法宝。", "「伟大斗争」是另一组表述。"] },
+  { id:"q141", k:"党的建设", q:"（　）是新时代推进反腐败斗争的鲜明特征，既以治标遏制腐败势头，更注重治本夯实防腐的基础。", o:["软硬兼施", "批评和自我批评", "标本兼治", "自我革命"], a:2, n:"标本兼治是新时代推进反腐败斗争的鲜明特征。", w:["「软硬兼施」不是规范表述。", "批评和自我批评是武器。", "", "自我革命是另一个考点（第 148 题）。"] },
+  { id:"q142", k:"党的建设", q:"高度重视和不断加强党的自身建设，是中国共产党从小到大、由弱变强，从挫折中奋起，在战胜困难中不断成熟的一大法宝，也是党领导的伟大事业不断取得胜利的根本保证。中国特色社会主义进入新时代，党的建设的根本方针是（　）。", o:["全面加强党的执政本领", "坚持党要管党、全面从严治党", "坚持解放思想、改革创新", "全面推进党的政治建设"], a:1, n:"党的建设的根本方针是坚持党要管党、全面从严治党。", w:["提高执政本领是能力建设。", "", "解放思想、改革创新是要求。", "政治建设是统领。"] },
+  { id:"q143", k:"党的建设", q:"坚持反腐败无禁区、全覆盖、零容忍，坚定不移“打虎”“拍蝇”“猎狐”，____的目标初步实现，____的笼子越扎越牢，____的堤坝正在构筑，反腐败斗争压倒性态势已经形成并巩固发展。", o:["不敢腐、不能腐、不想腐", "不能腐、不敢腐、不想腐", "不想腐、不敢腐、不能腐", "不敢腐、不想腐、不能腐"], a:0, n:"不敢腐、不能腐、不想腐一体推进。", w:["", "顺序错，第一步应是「不敢腐」。", "顺序全乱。", "「不想腐」是目标，排在最后。"] },
+  { id:"q144", k:"党的建设", q:"为实现永葆党的先进性和纯洁性，毛泽东同志找到的道路是____，其内涵是____。", o:["自律；自我约束", "民主；让人民监督政府", "自省；批评和自我批评", "监督；建立纪委监督机制"], a:1, n:"毛泽东同志找到的道路是民主，其内涵是让人民监督政府。", w:["自律、自我约束是个人修养。", "", "自我批评是党内作风。", "纪委监督是党内监督机构，不是「让人民监督」。"] },
+  { id:"q145", k:"党的建设", q:"新形势下党面临“四大考验”是（　）。", o:["廉政建设考验、经济改革考验、社会治理考验、社会转型考验", "执政考验、改革开放考验、市场经济考验、外部环境考验", "政治建设的考验、经济建设的考验、文化建设的考验、生态建设的考验", "道路自信、理论自信、制度自信、文化自信"], a:1, n:"四大考验：执政考验、改革开放考验、市场经济考验、外部环境考验。", w:["「廉政建设、经济改革」不是四大考验。", "", "政治、经济、文化、生态是建设领域。", "四个自信是自信，不是考验。"] },
+  { id:"q146", k:"党的建设", q:"深入推进新时代党的建设新的伟大工程，必须注重系统性整体性协同性，以（　）为统领持续抓好党的各方面建设。", o:["作风建设", "思想建设", "组织建设", "政治建设"], a:3, n:"以政治建设为统领，持续抓好党的各方面建设。", w:["作风建设是其中一方面，不是统领。", "思想建设是基础。", "组织建设是重要内容。", ""] },
+  { id:"q147", k:"党的建设", q:"把（　）纳入党的建设总体布局并摆在首位，是新时代我们党对马克思主义党建理论的重大创新，体现了我们党对共产党执政规律的深刻认识，有着充分的理论和实践依据。", o:["组织建设", "思想建设", "作风建设", "政治建设"], a:3, n:"把政治建设纳入党的建设总体布局并摆在首位。", w:["组织建设不是摆在首位的那个。", "思想建设是基础。", "作风建设不是首位。", ""] },
+  { id:"q148", k:"党的建设", q:"经过百年奋斗特别是党的十八大以来新的实践，党找到了跳出历史周期率的第二个答案，这就是（　）。", o:["自我革命", "社会革命", "新发展理念", "总体国家安全观"], a:0, n:"跳出历史周期率的第二个答案是自我革命。", w:["", "社会革命是对社会的改造，不是跳出历史周期率的答案。", "新发展理念是发展理念。", "总体国家安全观是安全领域。"] },
+  { id:"q149", k:"党的建设", q:"（　），是党的政治建设的首要任务。", o:["增强“四个意识”", "贯彻“四个全面”", "坚定“四个自信”", "保证全党服从中央，维护党中央权威和集中统一领导"], a:3, n:"保证全党服从中央、维护党中央权威和集中统一领导，是党的政治建设的首要任务。", w:["增强「四个意识」是前提。", "「贯彻四个全面」不是这一层次的表述。", "坚定「四个自信」是基础。", ""] },
+  { id:"q150", k:"党的建设", q:"勇于自我革命就是要同一切影响党的先进性、弱化党的纯洁性的问题坚决斗争，实现自我净化、自我完善、自我革新、自我提高。其中（　）就是要善于调动全党积极性、主动性、创造性，坚决破除一切不合时宜的思想观念和体制机制弊端，通过改革和制度创新压缩腐败现象生存空间和滋生土壤，营造风清气正的政治生态。", o:["自我净化", "自我完善", "自我革新", "自我提高"], a:2, n:"自我革新就是要破除不合时宜的思想观念和体制机制弊端，通过改革和制度创新压缩腐败生存空间。", w:["自我净化是清除杂质。", "自我完善是补短板。", "", "自我提高是提升本领。"] },
+];
+
+/* ============================================================
+   状态
+   ============================================================ */
+const KEY = 'xigai-quiz-v2';
+const OLD_KEY = 'xigai-quiz-v1';
+const DEFAULT_EXAM = { n: 20, min: 20 };
+
+/* ============================================================
+   主观题题库（来自《习概复习版(2).pdf》）
+   结构：c 章节 / q 题面（PDF 的粗体行）/ a 属性 / body 答案要点
+   ============================================================ */
+const SUBJ = [
+  { id:"s01", c:"“两个结合”", q:"什么是“两个结合”？", a:"是什么", b:"习近平新时代中国特色社会主义思想坚持把马克思主义基本原理：\n①同中国具体实际相结合。\n②同中华优秀传统文化相结合。" },
+  { id:"s02", c:"“两个结合”", q:"什么是“两个确立”？", a:"是什么", b:"①党的十八届六中全会明确了习近平同志党中央的核心、全党的核心地位。\n②党的十九大把习近平新时代中国特色社会主义思想确立为党必须长期坚持的指导思想。" },
+  { id:"s03", c:"“两个结合”", q:"“两个结合”的重大意义：", a:"为什么", b:"①“两个结合”是推进马克思主义中国化时代化的根本途径，是开辟和发展中国特色社会主义的必由之路，是我们党在探索中国特色社会主义道路中得出的规律性认识，是我们取得成功的最大法宝。\n②“两个结合”是对坚持和发展马克思主义作出的重大理论贡献。\n③“两个结合”让中国特色社会主义道路有了更加宏阔深远的历史纵深，拓展了中国特色社会主义道路的文化根基，开辟了广阔的理论和实践创新空间。\n（或：“结合”筑牢了道路根基，打开了创新空间，巩固了文化主体性）“三个新高度”：\nA.表明我们党对中国道路、理论、制度的认识达到了新高度；\nB.表明我们党的历史自信、文化自信达到了新高度；\nC.表面我们党在传承中华优秀传统文化中推进理论创新的自觉性达到了新高度。" },
+  { id:"s04", c:"“两个结合”", q:"如何坚持“两个结合”？", a:"怎么做", b:"①“结合”的前提是彼此契合。中华优秀传统文化源远流长，博大精深，是中华文明的智慧结晶，同马克思主义具有高度契合性，相互契合才能有机结合。\n②“结合”的结果是相互成就。一方面，马克思主义把先进思想理论带到中国，以真理之光激活了中华文明的基因；另一方面，中华优秀传统文化充实了马克思主义的文化生命。让经由“结合”而形成的新文化成为中国式现代化的文化形态。\n③把马克思主义基本原理同中国实际和时代特征结合起来，运用其科学的世界观和方法论解决中国的问题。符合中国实际、时代要求，符合客观规律，与时俱进，更好地指导实践，是最现实、最鲜活的中国化时代化的马克思主义。\n④夯实马克思主义中国化时代化的历史基础和群众基础，让马克思主义更深地扎根于中国的土地上，扎根于亿万人民心中。坚定历史自信、文化自信，坚持古为今用、推陈出新，聚变为新的理论优势，不断赋予科学理论鲜明的中国特色。" },
+  { id:"s05", c:"中国式现代化", q:"什么是中国式现代化的中国特色？", a:"是什么", b:"中国式现代化，是中国共产党领导的社会主义现代化（定性），既有各国现代化的共同特征，更有基于自己国情的中国特色。“五个方面”：\n①人口规模巨大\n②全体人民共同富裕\n③物质文明和精神文明相协调\n④人与自然和谐共生\n⑤走和平发展道路" },
+  { id:"s06", c:"中国式现代化", q:"中国式现代化的本质要求：", a:"是什么", b:"坚持中国共产党的领导，坚持中国特色社会主义，坚持高质量发展，发展全过程人民民主，丰富人民精神世界，实现全体人民共同富裕，促进人与自然和谐共生，推进构建人类命运共同体，创造人类文明新形态。" },
+  { id:"s07", c:"中国式现代化", q:"中国式现代化的重要意义：", a:"为什么", b:"①中国式现代化是中国共产党领导人民长期探索和实践的重大成果。\n②中国式现代化是强国建设、民族复兴的唯一正确道路，推进了中华民族伟大复兴。\n③中国式现代化为世界社会主义发展提供了新样本，引领了世界社会主义的发展\n④中国式现代化创造了人类文明的新形态，为广大发展中国家提供了全新选择，指明了构建人类命运共同体的未来发展方向。" },
+  { id:"s08", c:"中国式现代化", q:"为什么说中国式现代化创造了人类文明新形态？", a:"为什么", b:"①中国式现代化提供了一种全新的现代化模式，展现了不同于西方现代化的新图景。\n②中国式现代化是对西方现代化理论和实践的重大超越。\n③中国式现代化为广大发展中国家独立自主迈向现代化、探索现代化道路的多样性提供了全新选择，指明了构建人类命运共同体的未来发展方向。" },
+  { id:"s09", c:"中国式现代化", q:"如何推进中国式现代化行稳致远？", a:"怎么做", b:"一、推进中国式现代化需要牢牢把握五大重要原则：\n①坚持和加强党的全面领导。\n②坚持中国特色社会主义道路。\n③坚持以人民为中心的发展思想。\n④坚持深化改革开放。\n⑤坚持发扬斗争精神。二、推进中国式现代化需要正确处理的六对重大关系：\n①正确处理顶层设计与实践探索的关系。\n②正确处理战略和策略的关系。战略是从全局、长远、大势上作出判断和决策，策略是在战略指导下为战略服务的，二者辩证统一。推进中国式现代化要增强战略的前瞻性、全局性、稳定性；要将战略的原则性和策略的灵活性有机结合起来。\n③正确处理守正与创新的关系。\n④正确处理效率与公平的关系。中国式现代化既要创造比资本主义更高的效率，又要更有效地维护社会公平正义。\n⑤正确处理活力与秩序的关系。\n⑥正确处理自立自强与对外开放的关系。独立自主是中华民族精神之魂，是我们立党立国的重要原则。对外开放是中国的基本国策，任何时候不能动摇。三、推进中国式现代化必须坚持团结奋斗，确保行稳致远。" },
+  { id:"s10", c:"坚持党的全面领导", q:"坚持党对一切工作的领导主要体现在哪些方面？", a:"是什么", b:"①中国共产党是最高政治领导力量。\nA.中国共产党的领导地位是在历史奋斗中形成的，得到最广大人民群众的支持和拥护\nB.中国共产党作为最高政治领导力量是用我国国家性质和政治制度体系决定的\nC.中国共产党作为最高政治领导力量是由中华民族伟大复兴事业决定的\n②党的领导是全面的。（领导对象、领导内容、领导过程、领导方式）\n③党的领导是系统的。（在各项事业发展中发挥把方向、谋大局、定政策、促改革作用，总揽全局，协调各方，把党的领导落实到国家治理各领域各方面各环节）\n④党的领导是整体的。（必须按照民主集中制原则，层层体现到治国理政的全过程各方面）" },
+  { id:"s11", c:"坚持党的全面领导", q:"为什么要坚持中国共产党的领导？", a:"为什么", b:"①中国最大的国情就是中国共产党领导。\nA.中国共产党的领导地位是在历史奋斗中形成的\nB.中国共产党领导是人民当家作主的可靠保障\nC.中国共产党领导关系中国特色社会主义的性质、方向和命运\nD.中国共产党领导是实现中华民族伟大复兴的根本保证\n②中国共产党是最高政治领导力量，是中国特色社会主义事业的领导核心。\n③中国共产党领导是中国特色社会主义最本质的特征，是中国特色社会主义制度的最大优势。\n④坚持党的全面领导是坚持和发展中国特色社会主义的必由之路。" },
+  { id:"s12", c:"坚持党的全面领导", q:"如何理解党中央集中统一领导是党的领导的最高原则？", a:"是什么", b:"①党中央集中统一领导是党的领导的最高原则，是党保持团结统一和强大战斗力、不断取得胜利的关键所在。\n②维护党中央权威和集中统一领导，是一个成熟马克思主义执政党的重大建党原则。\n③维护党中央权威和集中统一领导，必须坚决贯彻党的理论、路线方针政策和党中央决策部署，这是坚持和加强党中央集中统一领导的必然要求。\n④维护党中央权威和集中统一领导，最关键是坚决维护习近平同志党中央的核心、全党的核心地位。\n⑤维护党中央权威和集中统一领导，同坚持党的民主集中制是完全一致的。" },
+  { id:"s13", c:"坚持党的全面领导", q:"为什么要健全党中央对重大工作的领导体制？", a:"为什么", b:"①坚持党的全面领导，必须依靠制度来保障。\n②党中央对重大工作的领导体制，是加强党的全面领导的制度安排，是实现党的全面领导的直接体现。\n③加强党中央对重大工作的领导，是我们党的优良传统和宝贵经验。\n④加强党中央对重大工作的领导，必须完善党中央重大决策部署落实机制。" },
+  { id:"s14", c:"坚持党的全面领导", q:"如何健全党的全面领导制度？", a:"怎么做", b:"①坚持和加强党的全面领导，必须健全党的全面领导制度，发挥党在各种组织中总揽全局，协调各方的领导核心作用，把党的领导贯彻到党和国家所有机构履行职责全过程。\n②必须完善党在各种组织中发挥领导作用的制度。\n③必须完善党协调各方的机制。\n④必须完善党领导各项事业的具体制度。" },
+  { id:"s15", c:"坚持党的全面领导", q:"怎样才能做到自觉在思想上政治上行动上同党中央保持高度一致？", a:"怎么做", b:"一、增强“四个意识”\n①政治意识坚定政治信仰，坚持正确的政治方向，坚持政治原则，站稳政治立场，保持政治清醒和政治定力，不断提高政治判断力、政治领悟力、政治执行力。\n②大局意识正确处理中央与地方、局部与全局、当前与长远的关系，自觉从党和国家大局出发想问题、办事情、抓落实。\n③核心意识始终坚持、切实加强党的领导，特别是党中央的集中统一领导，更加紧密地团结在以习近平同志为核心的党中央周围，更加坚定地维护党中央权威，更加自觉地在思想上政治上行动上同党中央保持高度一致。\n④看齐意识向党中央看齐，向党的理论和路线方针政策看齐，向党中央决策部署看齐。二、做到“两个维护”\n①坚决维护习近平总书记党中央的核心、全党的核心地位。\n②坚决维护党中央权威和集中统一领导。" },
+  { id:"s16", c:"坚持以人民为中心", q:"为什么要坚持以人民为中心？", a:"为什么", b:"①人民是创造历史的真正动力，是历史发展和社会进步的主体力量。尊重人民历史地位，充分发挥人民主体作用，这是总结党的百年奋斗历史经验得出的重要结论。\n②坚持以人民为中心，是新时代坚持和发展中国特色社会主义的根本立场，是贯穿治国理政全部活动的一条红线。\n③人民性是马克思主义的本质属性和鲜明品格。中国共产党来自人民、依靠人民，党的一切奋斗都是为了人民。\n④党代表最广大人民的根本利益，党始终坚持全心全意为人民服务的宗旨，人民对美好生活的向往就是党的奋斗目标。\n⑤党依靠人民创造历史伟业。\n⑥人民是党的工作的最高裁决者和最终评判者。" },
+  { id:"s17", c:"坚持以人民为中心", q:"如何坚持人民立场？", a:"怎么做", b:"人民立场是中国共产党的根本政治立场。\n①坚持人民立场，就要始终牢记为中国人民谋幸福，为中华民族谋复兴的党的初心和使命。\n②坚持人民立场，就要始终保持党同人民群众的血肉联系。\n③坚持人民立场，就要热爱人民、尊重人民、敬畏人民。" },
+  { id:"s18", c:"坚持以人民为中心", q:"如何理解人民对美好生活的向往是党的奋斗目标？", a:"是什么", b:"①人民立场是中国共产党的根本政治立场。\n②中国人民谋幸福，为中华民族谋复兴是党始终坚守的初心和使命，让人民过上好日子是党一贯的追求。\n③人民对美好生活的向往就是党的奋斗目标，体现了我国社会主义矛盾转化对党和国家工作的新要求。必须牢牢把握我国社会主要矛盾的新变化，顺应人民对高品质生活的新期待，在高质量发展中努力为人民创造更美好、更幸福的生活。" },
+  { id:"s19", c:"坚持以人民为中心", q:"如何依靠人民创造历史伟业？", a:"怎么做", b:"①依靠人民创造历史伟业，必须尊重人民主体地位。\n②依靠人民创造历史伟业，必须尊重人民首创精神。" },
+  { id:"s20", c:"坚持以人民为中心", q:"如何理解“时代是出卷人，我们是答卷人，人民是阅卷人”？", a:"是什么", b:"①人民是党的工作的最高裁决者和最终评判者。\n②让群众满意是我们党做好一切工作的价值取向和根本标准。\n③必须牢固树立和践行正确的政绩观。中国共产党把为民办事、为民造福作为最重要的政绩，把为人民办了多少好事实事作为检验政绩的重要标准。" },
+  { id:"s21", c:"坚持以人民为中心", q:"怎样全面落实以人民为中心的发展思想？", a:"怎么做", b:"①坚持和贯彻党的群众路线。\nA.群众路线是我们党始终坚持的根本工作方法。\nB.调查研究是获得真知灼见的源头活水，是贯彻群众路线的有效途径。\n②把为人民造福的事情真正办好办实。\nA.为人民造福，要落实到新时代中国特色社会主义的各项事业、全部工作之中。\nB.为人民造福，要着力解决好人民群众最关心最直接最现实的利益问题。\n③推动全体人民共同富裕取得更为明显的实质性进展。\nA.要从全局角度来把握共同富裕。\nB.扎实推动共同富裕，必须坚持正确的原则和科学思路。\nC.促进人的全面发展与促进共同富裕是高度统一的。" },
+  { id:"s22", c:"坚持以人民为中心", q:"为什么要推动全体人民共同富裕取得更为明显的实质性进展？", a:"为什么", b:"①共同富裕是中国特色社会主义的本质要求，是中国式现代化的重要特征。\n②坚持以人民为中心的发展思想，真正做到发展成果由人民共享的必然要求。\n③促进人的全面发展与促进共同富裕是高度统一的。\n④实现共同富裕不仅是经济问题，也是关系党的执政基础的重大政治问题。" },
+  { id:"s23", c:"全面深化改革", q:"相关定义/特征：", a:"是什么", b:"定义：改革开放是决定当代中国命运的关键一招/是我们前进的重要法宝/是决定实现“两个一百年”奋斗目标、实现中华民族伟大复兴的关键一招/改革开放是坚持和发展中国特色社会主义的必由之路/是王城新时代目标任务的必然要求新时代全面深化改革开放是一场深刻的革命/是全方位、深层次、根本性的总目标：完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化" },
+  { id:"s24", c:"全面深化改革", q:"为什么要全面深化改革（为什么只有进行时）：", a:"为什么", b:"定义+如下部分\n①面临挑战：发展不协调不平衡不可持续，科技创新能力不强，产业结构不合理，形式主义、官僚主义问题突出\n②改革开放无止境是社会基本矛盾运动规律的深刻反映。生产关系适应生产力，上层建筑和经济基础相适应。生产力发展是永无止境的，调整生产关系、完善上层建筑的改革开放也是永无止境的。\n③全面深化改革是实现民生福祉的需要。只有全面深化改革，才能不断解放生产力，发展生产力，不断满足人民日益增长的美好生活向往，让现代化建设成果更多更公平惠及全体人民。\n④全面深化改革是谋求国际战略主动，打造竞争优势的需要。当前，世界百年未有之大变局加速演进。国内外面临一系列风险挑战，必须全面深化改革，才能有效应对前进道路上的各种风险挑战，不断增强我国国际经济合作和竞争的新优势。\n⑤全面深化改革是完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化的需要。" },
+  { id:"s25", c:"全面深化改革", q:"怎样全面深化改革？", a:"怎么做", b:"①坚持全面深化改革开放的正确方向，坚持全面深化改革总目标。\nA．“六个紧紧围绕”：经济（社会主义市场经济体制，市场和政府），政治（坚持党的领导，人民当家作主，依法治国有机统一），文化（社会主义核心价值体系），社会（保障和改善民生，促进社会公平正义），生态文明体制（美丽中国）和党的建设制度（科学执政、民主执政、依法执政）\nB．核心是坚持中国共产党领导，坚持和完善中国特色社会主义制度\nC.调整生产关系和上层建筑以适应生产力的发展\n②推进国家治理能力和治理体系现代化。\nA.必须坚定中国特色社会主义制度自信；\nB.必须更好发挥中国特色社会主义制度优势；\nC.必须把中国特色社会主义制度优势转化为国家治理效能。\n③全面深化改革要坚持正确方法论。\nA.增强全面深化改革的系统性、整体性、协调性；\nB.必须加强顶层设计，推动顶层设计和基层探索良性互动；\nC.统筹改革发展稳定。改革是经济社会发展的强大动力，发展史解决一切经济社会问题的关键，稳定是改革发展的前提。" },
+  { id:"s26", c:"高质量发展+新发展理念+新发展格局", q:"相关定义/特征：", a:"是什么", b:"定义：贯彻新发展理念是关系我国发展全局的一场深刻变革/是新时代我国发展壮大的必由之路新发展理念是指挥棒、红绿灯以新发展理念引领高质量发展社会主义基本经济制度是中国特色社会主义制度的重要支柱/是新时代推动实现高质量发展的制度基础坚持两个“毫不动摇”新发展格局：以国内大循坏为主体，国内国际双循环相互促进的新发展格局，是推动高质量发展的战略基点，是关系我国发展全局的重大战略任务实施乡村振兴战略，农业农村现代化是总目标，坚持农业农村优先发展是总方针" },
+  { id:"s27", c:"高质量发展+新发展理念+新发展格局", q:"如何实现高质量发展？", a:"怎么做", b:"①以新发展理念引领高质量发展，理念指导（创新协调绿色开放共享）\n②坚持和完善社会主义基本经济制度是实现高质量发展的保障，制度基础（三个细分分开阐述）\n③加快构建新发展格局，是推动高质量发展的战略基点\nA.着力推动实时扩大内需战略同深化供给侧结构性改革有机结合；\nB.着力发展实体经济；\nC.着力加快科技自立自强\nD.着力推动产业链供应链优化升级\n④建设现代化经济体系，是推动高质量发展、全面提高经济整体竞争力的必然要求\nA.建设现代化产业体系\nB.全面推进乡村振兴，大力实施乡村振兴战略\nC.促进区域协调发展" },
+  { id:"s28", c:"高质量发展+新发展理念+新发展格局", q:"为什么要贯彻新发展理念？（如何理解新发展理念和高质量发展之间的关系）", a:"为什么", b:"①我国国情（主要从经济方面入手）：国际金融危机后世界经济低迷、我国经济下行压力加大，我国经济发展正处在“三期叠加”阶段（增长速度换挡期，结构调整阵痛期，前期刺激政策消化期），我国经济已由高速增长阶段转向高质量发展阶段\n②新发展理念和高质量发展之间的关系：\nA.必由之路+深刻变革+指挥棒/红绿灯；\nB.新发展理念引领高质量发展。发展理念是发展行动的先导，是管全局、管根本、管方向、管长远的东西，是发展思路、发展方式、发展着力点的集中体现\n③新发展理念具有丰富的科学内涵和具体的实践要求。\nA．创新是引领发展的第一动力，创新发展注重的是解决发展动力问题。加快实现高水平科技自立自强是推动高质量发展的必由之路；\nB．协调是持续健康发展的内在要求，协调发展注重的是解决发展不平衡问题；\nC．绿色是永续发展的必要条件和人民对美好生活追求的重要体现，注重解决人与自然和谐共生问题；\nD．开放是国家繁荣发展的必由之路，开放发展注重的事解决发展内外联动问题；\nE．共享是中国特色社会主义的本质要求，共享发展注重的是解决社会公平正义问题，必须坚持全民共享、全民共享、共建共享、渐进共享，不断推进全体人民共同富裕。" },
+  { id:"s29", c:"高质量发展+新发展理念+新发展格局", q:"如何理解社会主义基本经济制度的新概括和重大意义？", a:"是什么", b:"①新概括：公有制为主体，多种所有制经济共同发展；按劳分配为主体，多种分配方式并存；社会主义市场经济体制；\n②重大意义：\nA.充分体现了我们党对我国经济发展规律的深刻认识和科学把握（对党）\nB.反映了我国社会主义经济活动的主要方面，主要过程，是相互联系、相互支持、相互促进的内在统一整体\nC.从三个细分谈意义（所有制结构是基础，分配方式和资源配置方式进一步完善所有制结构）" },
+  { id:"s30", c:"教育、科技、人才", q:"相关定义/特征：", a:"是什么", b:"科技是第一生产力、人才是第一资源、创新是第一动力全面建设社会主义现代化国家，教育是根本，科技是关键，人才是基础坚持科教兴国、人才强国、创新驱动发展战略坚持教育优先发展、科技自立自强、人才引领驱动教育是民族振兴、社会进步的基石办好人民满意的教育实现高水平科技自立自强是国家强盛和民族复兴的战略基石/是应对风险挑战和维护国家利益的必然选择/是构建新发展格局、推动高质量发展、满足人民美好生活需要的内在要求（高水平科技自立自强的重大意义）" },
+  { id:"s31", c:"教育、科技、人才", q:"如何理解建设教育强国、科技强国、人才强国的内在一致性和相互支撑性？（怎么样建设教育/科技/人才强国）", a:"是什么", b:"①内在一致性：教育、科技、人才是全面建设社会主义现代化国家的基础性、战略性支撑\n②分开论述三者作用：（重要性+how）\nA．教育：基石+（必须要）立德树人根本任务+办好人民满意的教育->教育强国\nB．科技：第一生产力/高水平科技自立自强的意义+（必须要）创新驱动发展战略+自主创新+关键核心技术攻坚战->科技强国\nC．人才：实现民族振兴、赢得国际竞争主动的战略基石/国家和民族长远发展大计+（（必须要）人才强国战略+培养德才兼备高素质人才+把各方面优秀人才集中到党和国家事业中来（党管人才原则）" },
+  { id:"s32", c:"建设社会主义文化强国", q:"相关定义/特征：", a:"是什么", b:"伟大建党精神：坚持真理坚守理想；践行初心担当使命；不怕牺牲英勇斗争；对党忠诚不负人民文化自信是更基础、更广泛、更深厚的自信，是一个国家、一个民族发展中最基本、最深沉、最持久的力量中华民族优秀传统文化是中华民族的根脉/是我们区别于其他国家和民族的根本特征马克思主义是中华民族的魂脉马克思主义是我们立党立国、兴党兴国的根本指导思想坚持马克思主义在意识形态领域的指导地位是一项根本制度中华文明的突出特性：连续性、创新性、统一性、包容性、和平性" },
+  { id:"s33", c:"建设社会主义文化强国", q:"为什么我们要坚持文化自信/为什么说文化自信是一个国家、一个民族发展中最基本、最深沉、最持久的力量？", a:"为什么", b:"①文化自信的重要性：\nA．文化自信是更基础、更广泛、更深厚的自信，是一个国家、一个民族发展中最基本、最深沉、最持久的力量（抄一遍题干点题）\nB．建设社会主义文化强国、推动社会主义文化繁荣昌盛，关键在于坚定中国特色社会主义文化自信\n②有文化根基才有文化自信的基础，有资源有底蕴（夸自己）：\nA.中华优秀传统文化是我们坚定文化自信的深厚基础。中华文化博大精深、源远流长，是世界上唯一没有中断的文明+根脉+区别于其他国家和民族的根本特征+举例（老子，孔子）；\nB.党带领人民在伟大斗争中孕育的革命文化和社会主义先进文化是我们坚定文化自信的坚强基石；\nC.中国特色社会主义伟大实践是我们坚定文化自信的现实基础+举例（改革开放+党的十八大以来取得的成就）\n③如何坚定文化自信（小 how 带过一下点题）立足中华民族历史实践和当代实践，既不盲从各种教条，也不照搬外国理论，实现精神上的独立自主。通过坚定文化自信为建设社会主义文化强国注入不竭动力。" },
+  { id:"s34", c:"建设社会主义文化强国", q:"如何理解以伟大建党精神为源头的中国共产党人精神谱系是中华民族的宝贵精神财富？", a:"是什么", b:"①从时间维度一一列举：新民主主义革命时期：长征精神，遵义会议精神，延安精神，抗战精神，红岩精神社会主义革命和建设时期：抗美援朝精神，“两弹一星”精神，雷锋精神，焦裕禄精神，大庆精神改革开放和社会主义现代化建设新时期：改革开放精神，特区精神，抗洪精神中国特色社会主义新时代时期：脱贫攻坚精神，抗疫②精神，探月精神，新时代北斗精神\n②阐述意义（夸夸夸）：\nA．集中体现党的坚定信念、根本宗旨、优良作风\nB．凝聚着中国共产党人艰苦奋斗、牺牲奉献、开拓进取的伟大品格\nC．已经深深融入党、国家、民族、人民的血脉和灵魂，成为民族精神和时代精神的重要组成部分，成为社会主义核心价值观的丰富滋养\n③（结合当下的小 how）：面临百年未有之大变局，担负着新的历史任务，需要强大的精神力量支撑，需要我们将以伟大建党精神为源头的中国共产党人精神谱系长效化，为社会主义建设注入不竭动力！" },
+  { id:"s35", c:"建设社会主义文化强国", q:"如何推动中华优秀传统文化创造性转化、创造性发展？", a:"怎么做", b:"①阐释何为创造性转化，何为创造性发展：创造性转化：按照时代特点和要求，对那些至今仍有借鉴价值的内涵和陈旧的表现形式加以改造，赋予其新的时代内涵和现代表达形式，激活其生命力创造性发展：按照时代的新进步新进展，对中华优秀传统文化的内涵加以补充、拓展、完善，增强其影响力和感召力\n②具体做法：\nA.保护好、传承好文化遗产（重要性+how 举例）\nB.繁荣发展文化事业和文化产业（（如文化经济产业化字化化）+顺应当代审美文化需求（对美好生活的向往）\nC.不断提升国家文化软实力和中华文化影响力，兼收并蓄，中华文化向外走" },
+  { id:"s36", c:"民生", q:"什么是民生？", a:"是什么", b:"民生是老百姓最关心的问题，涉及分配、就业、教育、医疗、住房、社会保障等方面。" },
+  { id:"s37", c:"民生", q:"怎样做到保障民生？", a:"怎么做", b:"一共分为三个大点：一.让人民生活幸福（提高人民生活的幸福感满足感获得感）（一）重要性1.全面建设社会主义现代化国家，出发点和落脚点是让人民生活得更好。2.以人民为中心是我们党的根本执政理念，要把增进民生福祉作为发展的根本目的。3.民生事关党的事业成败和国家的命运兴衰。4.民生是人民幸福之基：增进民生福祉是坚持立党为公执政为民的本质要求。增进民生福祉是社会主义生产的根本目的。增进民生福祉是全面建设社会主义现代化国家的应有之义。5.改善民生既是党和政府工作的方向，也是人民群众自身奋斗的目标。（二）做法1.打赢脱贫攻坚战，消除绝对贫困，是全面建成小康社会的底线任务，是必须抓紧抓好的第一民生工程。（“六个精准”，“五个一批”，“两不愁三保障”）2. 保障和改善民生应重点从哪些方面入手？聚焦民生重点领域，在收入分配、就业、教育、社会保障、医疗卫生、住房保障等方面推出一系列的重大举措，推动人民生活全方位改善。收入分配：更合理更有序，推动形成橄榄型分配格局就业：把就业作为最大的民生工程，推动实现更加充分更高质量就业教育：建成世界上规模最大的教育体系社会保障：公平性、流动性、可持续性不断增强健康中国建设：健全遍及城乡的公共卫生服务体系，建成世界上规模最大的医疗卫生体系疫情防控：人民至上，生命至上住房制度改革：加快建立多主体供给、多渠道保障、租购并举的住房制度3.在发展中增进民生福祉（发展是解决民生问题的“总钥匙”，民生是发展的指南针）正确把握民生和发展的关系，是保障和改善民生的重要前提。发展是改善民生的重要基础。坚守底线、突出重点、完善制度、引导预期，是保障和改善民生的工作思路。解决人民群众最关心最直接最现实的利益问题，是保障和改善民生的重中之重。坚持尽力而为、量力而行，是保障和改善民生的重要方针。坚持人人尽责、人人享有，让所有劳动者在推动发展中分享发展成果，是保障和改善民生的重要原则。二.不断提高人民的生活品质1.完善分配制度2.实施就业优先战略3.健全社会保障体系4.推进健康中国建设三.在共建共治共享中推动社会治理现代化1.加强和创新社会治理在党的领导下，以政府为主导，以社会多元主体参与为基础，以维护人民群众根本利益为核心，通过合作、对话、协商、沟通等方式，依法对社会事务、社会组织和社会生活进行引导和规范，协调社会利益，化解社会矛盾，促进社会公平，推动社会稳定有序发展。发挥党委领导核心作用、政府主导作用、发挥相关部门职能作用、社会各方面协同作用、广大群众主体作用。2.完善社会治理体系3.加强城乡社区治理" },
+  { id:"s38", c:"美丽中国，生态", q:"一.总体重要性", a:"为什么", b:"1.生态环境是人类生存最为基础的条件，生态文明建设是关系中华民族永续发展的根本大计。2.保护自然是全面建设社会主义现代化国家的内在要求。3.生态文明建设是重大经济问题，也是关系党的使命宗旨的重大政治问题、关系民生福祉的重大社会问题。良好的生态环境是最公平的公共产品，是最普惠的民生福祉。" },
+  { id:"s39", c:"美丽中国，生态", q:"二.如何理解生态兴则文明兴？", a:"怎么做", b:"1.保护自然就是保护人类，建设生态文明就是造福人类。2.生态环境变化直接影响文明的兴衰演替。历史表明，人类文明的发展离不开良好生态环境这个基础。3.生态文明是人类文明发展的历史趋势，是工业文明发展到一定阶段的产物，是人类社会进步的重大成果。4.中华民族向来尊重自然、热爱自然，绵延5000 多年的中华文明孕育着丰富的生态文化，坚定不移走生产发展、生活富裕、生态良好的文明发展道路。" },
+  { id:"s40", c:"美丽中国，生态", q:"三.怎样加快发展方式绿色转型？", a:"怎么做", b:"1.加快推动产业结构、能源结构、交通运输结构等调整优化。2.推进各类资源节约集约利用。3.积极稳妥推进碳达峰碳中和。4.健全绿色发展的保障体系。5.坚持把建设美丽汇总过转化为全体人民的自觉行动。" },
+  { id:"s41", c:"美丽中国，生态", q:"四.中国为全球环境治理做出了哪些重要贡献？", a:"是什么", b:"中国是全球生态文明建设的重要参与者、贡献者、引领者。1.积极参与全球气候治理。2.积极推进全球生物多样性治理。3.积极打造绿色“一带一路”。" },
+  { id:"s42", c:"美丽中国，生态", q:"五.怎么理解绿色发展与经济发展的关系？", a:"怎么做", b:"1.生态环境保护和经济发展是辩证统一、相辅相成的关系。2.绿水青山就是金山银山。绿水青山既是自然财富、生态财富，也是社会财富、经济财富。绿水青山也是人民群众健康的重要保障，是人民群众的共同财富。3.发展经济不能对资源和生态环境竭泽而渔，生态环境保护也不是舍弃经济发展而缘木求鱼，而是要在发展中保护、在保护中发展。4.处理好绿水青山和金山银山的关系，关键在人，关键在思路。" },
+  { id:"s43", c:"美丽中国，生态", q:"六.怎样建设美丽中国？", a:"怎么做", b:"1.加快形成绿色生产方式和生活方式2.坚持山水林田湖草沙一体化保护和系统治理3.用最严格制度最严密法治保护生态环境" },
+  { id:"s44", c:"一国两制（基本国策）", q:"一.“一国两制”是什么？", a:"是什么", b:"基本内涵：“一国两制”（是指在统一的国家之内，国家主体实行社会主义制度，个别地区依法实行资本主义制度。这一制度以宪法和基本法为基础，保持香港、澳门原有的资本主义制度和生活方式不变、法律基本不变；作为直辖于中央人民政府的香港、澳门特别行政区，享有高度自治权，包括行政管理权、立法权、独立的司法权和终审权。宗旨：维护国家主权、安全、发展利益，保持香港、澳门长期繁荣稳定。两点坚持：1.坚定不移，确保不会变、不动摇；2.全面准确，确保不走样、不变形。最高原则：维护国家主权、安全、发展利益基本内容：坚持中央全面管制权和保障特别行政区高度自治权相统一。坚定落实“爱国者治港”“爱国者治澳”原则。坚持依法治港治澳。坚持和完善“一国两制”制度体系：（（（（（（（（（（加强依法治理相关制度和机制建设；（（（（（（（（（（健全中央行使全面管治权的制度（（（（（（（（（（为落实爱国者治理提供制度保障" },
+  { id:"s45", c:"一国两制（基本国策）", q:"二.如何把握“一国”和“两制”的关系？", a:"怎么做", b:"1.（“一国”是实行“两制”的前提和基础，“两制”从属和派生与“一国”，并统一于“一国”之内。2.国家的主题必须实行社会主义制度，在这个前提下，充分照顾到港澳地区的历史和现实情况，允许其保持资本主义制度长期不变。3.保持“一国”原则，尊重“两制”差异。" },
+  { id:"s46", c:"一国两制（基本国策）", q:"三.“一国两制”的重要性？", a:"为什么", b:"中国特色社会主义的伟大创举1.“一国两制”是香港、澳门回归后保持长期繁荣稳定的最佳制度安排。2.“一国两制”是中国特色社会主义制度创新的重要成果。3.“一国两制”为国际社会解决类似问题提供了新思路和新方案。4.“一国两制”是中国共产党领导人民实现祖国和平统一的成功实践。5.“一国两制”是中华民族对人类政治文明的独特贡献。" },
+  { id:"s47", c:"一国两制（基本国策）", q:"四.如何理解香港、澳门与祖国内地同发展、共繁荣的道路必将越走越宽广？", a:"怎么做", b:"一、制度保障“一国两制”（保障了香港、澳门特别行政区在回归后保持原有的资本主义制度和生活方式不变，享有高度自治权，包括行政管理权、立法权、独立的司法权和终审权等。这一制度安排为港澳的长期繁荣稳定奠定了基础，使其能够在保持自身特色的同时与内地开展紧密合作。二、法律保障香港、澳门特别行政区以宪法和基本法为基础，不断完善本地法律制度，确保（“一国两制”（在港澳的实践有法可依。例如，香港通过完善选举制度等举措，保障了（（“爱国者治港”（原则的落实，为香港的长治久安提供了法律保障，也为港澳与内地的深入合作创造了稳定的社会环境。三、经济合作大湾区建设：粤港澳大湾区建设是港澳与内地深度融合发展的重要战略。大湾区内产业体系完整，科技实力较强，通过整合资源，可以提升香港国际金融、航运、贸易中心地位，加快建设香港国际创新科技中心等。港澳与内地在产业协同发展方面有广阔的空间，能够实现优势互补，共同发展。对外开放：香港、澳门是中国对外开放的重要窗口。在国家扩大对外开放过程中，港澳能够立足自身现代化建设总体要求，对接国家所需，发挥自身在国际联系广泛、专业服务发达等优势，与内地市场广阔、产业体系完整等优势结合起来，共同促进国家的对外交流与合作，在国家发展中实现自身的繁荣。三、社会与民生治理实践与民生改善：香港、澳门回归祖国后，已纳入国家治理体系，不断完善特别行政区同宪法和基本法实施相关的制度和机制。港澳政府转变治理理念、改进政府作风、强化基层基础、提高治理能力，更好地为广大居民办实事，通过改善民生促进社会和谐稳定，增强了港澳居民对国家的认同感和归属感，有利于促进港澳与内地的紧密联系。文化交流：港澳在促进东西方文化交流、文明互鉴方面有特殊作用。通过保持港澳国际性城市的特色，传播中华优秀文化，宣介国家方针政策，讲好当代中国故事、香港故事、澳门故事，能够增进港澳与内地的文化认同，促进心灵相通，为同发展、共繁荣提供深厚的文化底蕴。四、国家发展大局国家支持与港澳发展：国家在政策、资源等方面对港澳发展给予支持，港澳也积极参与国家治理实践，关心国家发展全局，维护国家政治体制，自觉维护国家安全，在国际社会发挥积极作用，支持国家参与全球治理。" },
+  { id:"s48", c:"一国两制（基本国策）", q:"五.为什么说祖国统一一定要实现，也一定能够实现？", a:"为什么", b:"1.政治元素：维护国家主权和领土完整，绝不容忍国家分裂的历史悲剧重演，是中国共产党对历史和人民的庄严承诺。实现祖国统一是全体中华儿女的共同愿望，是民族复兴的题中之义。国家统一永远是中国核心利益的核心。2.历史和文化的联系：两岸同胞同根同源、同文同种，中华文化是两岸同胞心灵的根脉和归属。这种深厚的文化和血缘联系是推动统一的内在动力。台湾前途在于国家统一，台湾同胞福祉系于民族复兴。3.经济发展的互利共赢：两岸经济交流合作日益广泛，互为重要的贸易伙伴和投资目的地。统一将为两岸带来更大的经济合作空间和更多的发展机遇，实现共同繁荣。4.民族复兴的必然要求：实现祖国完全统一是中华民族伟大复兴的重要组成部分。5.社会稳定的需要：统一是历史大势，是正道；“台独”是历史逆流，是绝路。统一有助于维护台海地区的和平稳定，避免外部势力的干涉和“台独”分裂势力的破坏，保障两岸同胞的共同利益。6.国家主权和领土完整的坚定维护：（“和平统一、一国两制”方针是实现两岸统一的最佳方式。中国政府坚决维护国家主权和领土完整，这是国家的核心利益。统一是实现这一核心利益的必然选择。7.广泛的民意基础：两岸同胞普遍期望和平统一，反对“台独”分裂行径。这种民意基础为统一提供了强大的社会支持。8.坚定的意志和能力：中国政府有坚定的意志、充分的信心、足够的能力挫败任何形式的“台独”分裂图谋，确保国家统一的实现。9.国际社会的广泛支持：国际社会普遍承认一个中国原则，反对“台独”分裂行为，这为实现祖国统一提供了有利的外部环境。" },
+  { id:"s49", c:"全面从严治党", q:"一.基本内涵：", a:"是什么", b:"全面从严治党是党中央的重大战略部署。“全面”包括对象、内容、过程全方位；“从严”即真管、敢管、长管。它能保持党的先进性和纯洁性，提升执政能力和领导水平，确保党和国家长治久安。" },
+  { id:"s50", c:"全面从严治党", q:"二.如何认识全面从严治党的重要性（重要意义）？", a:"为什么", b:"1.从全面从严治党的基础地位出发：党要管党、从严治党，是党的建设的一贯要求和基本方针；全面从严治党是党永葆生机活力、走好新的赶考之路的必由之路，是新时代党的建设的鲜明主题。加强党的自身建设是新形势下推进伟大事业、进行伟大斗争、实现伟大梦想的必然要求。加强党的自身建设是把党锻造成为坚强有力的马克思主义执政党的迫切需要。2.从党发挥的作用出发：（（（必须把党建设得更加坚强有力，使党在世界形势深刻变化的历史进程中始终走在时代前列，在应对国内外各种风险和考验的历史进程中始终成为全国人民的主心骨，在坚持和发展中国特色社会主义的历史进程中始终成为坚强领导核心。（（（（" },
+  { id:"s51", c:"全面从严治党", q:"三.为什么要把党的政治建设摆在首位？", a:"为什么", b:"（（（（1.基本重要性：党的政治建设是党的根本性建设。把政治建设纳入党的建设总体布局并摆在首位，是新时代我们党对马克思主义党建理论的重大创新，体现了我们党对共产党执政规律的深刻认识，有着充分的理论和实践依据。2.旗帜鲜明讲政治是我们党作为马克思主义政党的根本要求。党的政治建设决定党的建设方向和效果。3.保证全党服从中央，维护党中央权威和集中统一领导，是党的政治建设的首要任务。4.发挥党的政治建设的统领性作用，必须把握政治方向、站稳政治立场、营造良好政治生态、提高政治能力。政治方向是党生存发展第一位的问题。" },
+  { id:"s52", c:"全面从严治党", q:"四.如何全面从严治党？", a:"怎么做", b:"全面从严治党，核心是加强党的领导，基础在全面，关键在严，要害在治。1.党的领导是中国特色社会主义制度的最大优势，是党和国家各项事业发展的根本政治保证。全面从严治党，就是要始终保持党的先进性纯洁性，不断提高党的领导能力和执政水平。2.“基础在全面”：从严治党要体现到党的政治建设、思想建设、组织建设、作风建设、纪律建设、制度建设、反腐败斗争各个领域。3.全面从严治党是一项管党治党的系统工程，坚持内容上全涵盖、坚持对象上全覆盖、坚持责任上全链条、坚持制度上全贯通。4.新时代党的建设的总要求：坚持和加强党的全面领导，坚持党要管党、全面从严治党，以加强党的长期执政能力建设、先进性和纯洁性建设为主线，以党的政治建设为统领，以坚定理想信念宗旨为根基，以调动全党积极性、主动性、创造性为着力点，全面推进党的政治建设、思想建设、组织建设、作风建设、纪律建设，把制度建设贯穿其中，深入推进反腐败斗争，不断提高党的建设质量，把党建设成为始终走在时代前列、人民衷心拥护、勇于自我革命、经得起各种风浪考验、朝气蓬勃的马克思主义执政党。5.中国共产党在深化管党治党规律认识中的经验（（①坚持思想建党和制度建党相统一（（②坚持使命引领和问题导向相统一（（③坚持抓“关键少字”和管“绝大多字”相统一（（④坚持行使权力和担当责任相统一（（⑤坚持严格管理和关心信任相统一（（⑥坚持党内监督和群众监督相统一6.坚定不移推动反腐败斗争（（反腐败是最彻底的自我革命，是全面从严治党的“必答题”。7.建设长期执政的马克思主义政党（（勇于自我革命，是中国共产党区别于其他政党的显著标志，也是我们党最大的优势，最鲜明的品格。" },
+];
+
+const els = id => document.getElementById(id);
+const LETTERS = 'ABCDEFGH';
+
+function builtinBank(){
+  return { id: DEFAULT_BANK_ID, name: DEFAULT_BANK_NAME, builtin: true, questions: DEFAULT_QUESTIONS };
+}
+function allBanks(){
+  return [builtinBank()].concat(store.banks || []);
+}
+function findBank(id){
+  return allBanks().find(b => b.id === id) || null;
+}
+
+function blankStore(){
+  return {
+    v: 3,
+    wrong: [],
+    practice: { sig:'', order: [], i: 0, picked: {}, shuffled: false },
+    history: [],
+    examDate: '',
+    banks: [],
+    selected: [DEFAULT_BANK_ID],
+    tally: {},          // 每道题最近一次作答：1 对 / 0 错
+    daily: { d: '', keys: [] },
+    examCfg: { n: DEFAULT_EXAM.n, min: DEFAULT_EXAM.min },
+    subjFav: [],        // 主观题收藏的 id
+    subjPos: 0          // 主观题练习停在第几题
+  };
+}
+
+function loadStore(){
+  let s = null;
+  try{
+    const raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if(raw && (raw.v === 2 || raw.v === 3)) s = raw;
+  }catch(e){}
+  if(!s){
+    // 从 v1 迁移：进度、错题、成绩、日期都带过来
+    try{
+      const old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+      s = blankStore();
+      if(old && old.v === 1){
+        const pre = DEFAULT_BANK_ID + ':';
+        s.wrong = (old.wrong || []).map(id => id.indexOf(':') >= 0 ? id : pre + id);
+        s.history = old.history || [];
+        s.examDate = old.examDate || '';
+        const op = old.practice || {};
+        const picked = {};
+        Object.keys(op.picked || {}).forEach(id => { picked[pre + id] = op.picked[id]; });
+        s.practice = { sig:'', order: [], i: 0, picked: picked, shuffled: !!op.shuffled };
+      }
+    }catch(e){ s = blankStore(); }
+  }
+  s.v = 3;
+  s.banks = Array.isArray(s.banks) ? s.banks : [];
+  s.wrong = Array.isArray(s.wrong) ? s.wrong : [];
+  s.history = Array.isArray(s.history) ? s.history : [];
+  s.selected = Array.isArray(s.selected) ? s.selected : [DEFAULT_BANK_ID];
+  if(!s.practice) s.practice = blankStore().practice;
+  if(typeof s.practice.shuffled !== 'boolean') s.practice.shuffled = false;
+  if(!s.tally || typeof s.tally !== 'object') s.tally = {};
+  if(!s.daily || typeof s.daily !== 'object' || !Array.isArray(s.daily.keys)) s.daily = { d: '', keys: [] };
+  if(!s.examCfg || typeof s.examCfg !== 'object') s.examCfg = { n: DEFAULT_EXAM.n, min: DEFAULT_EXAM.min };
+  if(!Array.isArray(s.subjFav)) s.subjFav = [];
+  if(!Number.isInteger(s.subjPos)) s.subjPos = 0;
+  return s;
+}
+
+const store = loadStore();
+
+/* 单个题库的做题情况（按最近一次作答算） */
+function bankStat(bankId){
+  const pre = bankId + ':';
+  let done = 0, right = 0;
+  Object.keys(store.tally).forEach(k => {
+    if(k.indexOf(pre) !== 0) return;
+    done += 1;
+    if(store.tally[k]) right += 1;
+  });
+  const wrong = store.wrong.filter(k => k.indexOf(pre) === 0).length;
+  return { done: done, right: right, wrong: wrong };
+}
+
+function saveStore(){
+  try{ localStorage.setItem(KEY, JSON.stringify(store)); return true; }
+  catch(e){ return false; }
+}
+
+/* ---------- 日期与今日计数 ---------- */
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function todayCount(){
+  if(!store.daily || store.daily.d !== todayStr()) return 0;
+  return store.daily.keys.length;
+}
+function recordAnswer(key, right){
+  store.tally[key] = right ? 1 : 0;
+  const t = todayStr();
+  if(store.daily.d !== t) store.daily = { d: t, keys: [] };
+  if(store.daily.keys.indexOf(key) === -1 && store.daily.keys.length < 1200){
+    store.daily.keys.push(key);
+  }
+}
+
+/* ---------- 题池：POOL 只含勾选题库；ALL 含全部题库（用于统计） ---------- */
+let POOL = [];
+let byKey = new Map();
+let ALL = new Map();
+
+function makeItem(b, q, i){
+  return {
+    key: b.id + ':' + q.id, bankId: b.id, bankName: b.name, no: i + 1,
+    q: q.q, o: q.o, a: q.a, n: q.n || '',
+    k: q.k || '未分类', w: Array.isArray(q.w) ? q.w : []
+  };
+}
+
+function rebuild(){
+  POOL = [];
+  byKey = new Map();
+  ALL = new Map();
+  const sel = new Set(store.selected);
+  allBanks().forEach(b => {
+    (b.questions || []).forEach((q, i) => {
+      const item = makeItem(b, q, i);
+      ALL.set(item.key, item);
+      if(sel.has(b.id)){
+        POOL.push(item);
+        byKey.set(item.key, item);
+      }
+    });
+  });
+}
+rebuild();
+
+let view = 'home';
+let filter = 'all';
+let noteOpen = false;
+const pstate = store.practice;
+
+/* ============================================================
+   工具
+   ============================================================ */
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function fmtClock(sec){
+  const s = Math.max(0, sec);
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+function el(tag, cls, text){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  if(text !== undefined) n.textContent = text;
+  return n;
+}
+function multiBank(){ return store.selected.length > 1; }
+function srcLabel(item){
+  return multiBank() ? item.bankName : '';
+}
+
+/* 有没有可以接着做的进度 */
+function hasResume(){
+  if(!pstate.order || !pstate.order.length) return false;
+  if(pstate.i > 0) return true;
+  /* 停在第 1 题但已经答过，也算有进度 */
+  return pstate.order.some(k => pstate.picked[k] !== undefined);
+}
+
+/* 一套考卷里最弱的知识点（全对则不返回） */
+function weakestTopic(h){
+  const bt = h.byTopic;
+  if(!bt) return null;
+  let best = null;
+  Object.keys(bt).forEach(t => {
+    const v = bt[t];
+    if(!v || !v.total) return;
+    const ratio = v.right / v.total;
+    if(!best || ratio < best.ratio || (ratio === best.ratio && v.total > best.total)){
+      best = { topic: t, right: v.right, total: v.total, ratio: ratio };
+    }
+  });
+  return (best && best.ratio < 1) ? best : null;
+}
+
+/* ============================================================
+   首页名言（出处均已核对）
+   ============================================================ */
+const QUOTES = [
+  { t: '学而时习之，不亦说乎？', s: '《论语·学而》' },
+  { t: '不积跬步，无以至千里。', s: '荀子《劝学》' },
+  { t: '业精于勤，荒于嬉。', s: '韩愈《进学解》' },
+  { t: '非学无以广才，非志无以成学。', s: '诸葛亮《诫子书》' },
+  { t: '纸上得来终觉浅，绝知此事要躬行。', s: '陆游《冬夜读书示子聿》' },
+  { t: '路漫漫其修远兮，吾将上下而求索。', s: '屈原《离骚》' },
+  { t: '问渠那得清如许？为有源头活水来。', s: '朱熹《观书有感》' },
+  { t: '少年易老学难成，一寸光阴不可轻。', s: '朱熹《偶成》' },
+  { t: '世上无难事，只要肯登攀。', s: '毛泽东《水调歌头·重上井冈山》' },
+  { t: '青年之字典，无「困难」之字。', s: '李大钊《青春》' },
+  { t: 'Education is the most powerful weapon which you can use to change the world.',
+    s: '纳尔逊·曼德拉', tr: '教育是你能用来改变世界的最强大的武器。' },
+  { t: 'If I have seen further, it is by standing on the shoulders of giants.',
+    s: '艾萨克·牛顿', tr: '如果说我看得更远，那是因为我站在巨人的肩膀上。' },
+  { t: 'Youth is not a time of life; it is a state of mind.',
+    s: '塞缪尔·厄尔曼《青春》', tr: '青春不是年华，而是心境。' },
+  { t: 'Nothing in life is to be feared, it is only to be understood.',
+    s: '玛丽·居里', tr: '生活中没有什么可怕的东西，只有需要理解的东西。' }
+];
+
+/* lzl 语录：权重默认 1；第 7 条 ×0.1，第 8 条 ×0.05 */
+const LZL_QUOTES = [
+  { t: '？🥺' },
+  { t: '有农选农别选南航南理工' },
+  { t: '有lzl选lzl别选ggb外星人' },
+  { t: '😡' },
+  { t: '1111111真的吗' },
+  { t: '111看看xnn' },
+  { t: '？😡', w: 0.1, hide: '小隐藏' },
+  { t: '我就是南航的，我高中同学高考分数比我高2分，去的中国农业大学。南航和中农分数差不多的。' +
+       '他们的校招来的企业比南航好的多。985真的不一样的。我觉得我们最多能比西北农林，兰州大学，' +
+       '中国海洋，中央民族这4个985强点。其他的985你去看看他们的校招，再看看他们的保研率，' +
+       '还有选调，去体制内机关单位的优势比我们大多少。中农考研考不上调剂随便调，' +
+       '我们学校考研考不上调剂本校都不要，人家只要985。还有东北大学，大连理工这种，' +
+       '985的优势是相当明显的。我同学本硕中农直接进北京电网，我们这进电网根本竞争不过985的。' +
+       '考研调剂本科985的随便调，南航调剂不要自己本校的本科生，只要985的。' +
+       '南京市本地的中电14所，不要南航的，只要985的。我不是说南航不好，但确实性价比很低，' +
+       '同分数段的，选择次流985或者',
+    w: 0.05, hide: '大隐藏' },
+  { t: '嘤嘤嘤' },
+  { t: '😡我不天天在摸鱼，又不是一次在摸鱼' },
+  { t: '杂鱼~杂鱼~' },
+  { t: '我就喝就喝' },
+  { t: '楠的恶心' },
+  { t: '你表面上是被尼龙录取，实际上你的档案以及偷偷运到南理工了' },
+  { t: '谢谢你承认我是女生' },
+  { t: 'wuwuwu' },
+  { t: '喵😡' },
+  { t: '把生活换成喵，喵会更好', hide: '小隐藏' },
+  { t: '鱼肝油可爱捏' },
+  { t: '别吃' },
+  { t: '九点半告诉我体温😡' }
+];
+
+let quoteMode = 'normal';   // 'normal' | 'lzl'
+let quoteIdx = -1;
+
+let toastTimer = null;
+function showToast(msg, big){
+  const t = els('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (big ? ' is-big' : '');
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, big ? 3600 : 2600);
+}
+
+function quoteList(){
+  return quoteMode === 'lzl' ? LZL_QUOTES : QUOTES;
+}
+
+/* 记住上一条显示过的，避免连着重复（刷新后也算） */
+const LAST_QUOTE_KEY = 'xigai-last-quote';
+function lastShownText(){
+  try{ return localStorage.getItem(LAST_QUOTE_KEY) || ''; }catch(e){ return ''; }
+}
+function rememberShown(t){
+  try{ localStorage.setItem(LAST_QUOTE_KEY, t); }catch(e){}
+}
+
+/* 正经名言：随机，但跳过上一条 */
+function pickNormalIndex(){
+  const last = lastShownText();
+  const pool = [];
+  QUOTES.forEach((q, i) => { if(q.t !== last) pool.push(i); });
+  const src = pool.length ? pool : QUOTES.map((q, i) => i);
+  return src[Math.floor(Math.random() * src.length)];
+}
+
+/* 按权重抽一条 lzl 语录，同样跳过上一条 */
+function pickLzlIndex(){
+  const last = lastShownText();
+  let total = 0;
+  LZL_QUOTES.forEach(q => { if(q.t !== last) total += (q.w || 1); });
+  if(total <= 0) return LZL_QUOTES.length - 1;
+  let r = Math.random() * total;
+  for(let i = 0; i < LZL_QUOTES.length; i++){
+    const q = LZL_QUOTES[i];
+    if(q.t === last) continue;
+    r -= (q.w || 1);
+    if(r <= 0) return i;
+  }
+  return LZL_QUOTES.length - 1;
+}
+
+function renderQuote(idx){
+  const q = quoteList()[idx];
+  const isLzl = quoteMode === 'lzl';
+  const text = els('quoteText');
+  const cjk = /[\u4e00-\u9fa5]/.test(q.t);
+
+  /* 中文引文本身常含「」，不再套外层引号；英文用弯引号；lzl 语录一律不加引号 */
+  text.textContent = (isLzl || cjk || /[？😡🥺]/.test(q.t)) ? q.t : '“' + q.t + '”';
+  text.classList.remove('is-clamped');
+
+  els('quoteSrc').textContent = isLzl ? '—— lzl 语录' : '—— ' + q.s;
+
+  /* 省略 + 展开全部（只对长语录） */
+  const needClamp = isLzl && q.t.length > 40;
+  els('quoteExpand').hidden = !needClamp;
+  if(needClamp) text.classList.add('is-clamped');
+
+  /* 隐藏语录提醒 */
+  const tag = els('quoteTag');
+  if(q.hide){
+    tag.hidden = false;
+    tag.textContent = q.hide;
+    tag.className = 'quote-tag ' + (q.hide === '大隐藏' ? 'is-big' : 'is-small');
+    showToast('触发一条' + q.hide + '语录', q.hide === '大隐藏');
+  }else{
+    tag.hidden = true;
+    tag.textContent = '';
+  }
+
+  const tr = els('quoteTr');
+  if(q.tr){ tr.hidden = false; tr.textContent = q.tr; }
+  else { tr.hidden = true; tr.textContent = ''; }
+
+  const modeBtn = els('quoteMode');
+  modeBtn.textContent = isLzl ? '返回名言' : '换成 lzl 语录';
+  modeBtn.classList.toggle('is-on', isLzl);
+
+  rememberShown(q.t);
+}
+
+function nextQuote(){
+  quoteIdx = quoteMode === 'lzl' ? pickLzlIndex() : pickNormalIndex();
+  renderQuote(quoteIdx);
+}
+
+
+/* ============================================================
+   确认弹窗（跟页面同一套纸墨风格）
+   ============================================================ */
+let modalOpen = false;
+let modalResolve = null;
+let modalReturnFocus = null;
+
+function askConfirm(opt){
+  return new Promise(resolve => {
+    if(modalOpen){ resolve(false); return; }   // 不叠层
+    modalOpen = true;
+    modalResolve = resolve;
+    modalReturnFocus = document.activeElement;
+
+    els('modalTitle').textContent = opt.title || '确认';
+    els('modalBody').textContent = opt.body || '';
+    els('modalOk').textContent = opt.ok || '确定';
+    els('modalCancel').textContent = opt.cancel || '取消';
+    els('modalOk').className = opt.danger ? 'btn btn-red' : 'btn';
+    els('modal').hidden = false;
+    els('modal').classList.add('is-open');
+    if(window.requestAnimationFrame) requestAnimationFrame(() => els('modalOk').focus());
+  });
+}
+
+function closeModal(ok){
+  if(!modalOpen) return;
+  modalOpen = false;
+  els('modal').classList.remove('is-open');
+  els('modal').hidden = true;
+  const r = modalResolve;
+  modalResolve = null;
+  if(modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus();
+  modalReturnFocus = null;
+  if(r) r(ok);
+}
+
+/* ============================================================
+   视图
+   ============================================================ */
+/* 离开练习 / 考试前要问的话；没有问题返回 null */
+function leaveBlocker(next){
+  if(next === view) return null;
+  if(view === 'practice'){
+    const answered = pstate.order.filter(k => pstate.picked[k] !== undefined).length;
+    if(!answered) return null;                 // 一题没答，直接走
+    const at = Math.min(pstate.i + 1, pstate.order.length);
+    return {
+      title: '离开练习？',
+      body: '练习进行到第 ' + at + ' / ' + pstate.order.length + ' 题，已答 ' + answered +
+            ' 题。进度会保存，下次点「继续练习」还能接着做。',
+      ok: '离开',
+      cancel: '继续做'
+    };
+  }
+  if(view === 'exam' && exam && !exam.done){
+    return {
+      title: '考试还在进行',
+      body: '离开就作废了，本卷不计成绩。确定走吗？',
+      ok: '放弃并离开',
+      cancel: '回去考试',
+      danger: true
+    };
+  }
+  return null;
+}
+
+function hideAllViews(){
+  ['viewHome','viewPractice','viewExam','viewBanks','viewSubjHome','viewSubjPractice','viewSubjExam','viewSubjFav']
+    .forEach(id => { const n = els(id); if(n) n.hidden = true; });
+}
+
+function performView(next){
+  if(view === 'exam' && exam && !exam.done && next !== 'exam'){
+    if(exam.timerId){ clearInterval(exam.timerId); exam.timerId = null; }
+    exam = null;
+  }
+  view = next;
+  hideAllViews();
+  els('viewHome').hidden = next !== 'home';
+  els('viewPractice').hidden = next !== 'practice';
+  els('viewExam').hidden = next !== 'exam';
+  els('viewBanks').hidden = next !== 'banks';
+  document.querySelectorAll('#navObj .navlink').forEach(b => {
+    b.classList.toggle('is-on', b.dataset.view === next);
+  });
+  if(typeof syncSheetMode === 'function') syncSheetMode();
+  renderView();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function setView(next){
+  if(next === view){ performView(next); return; }
+  const b = leaveBlocker(next);
+  if(!b){ performView(next); return; }
+  askConfirm(b).then(ok => { if(ok) performView(next); });
+}
+
+function renderView(){
+  if(view === 'home') renderHome();
+  else if(view === 'practice') renderPractice();
+  else if(view === 'exam') renderExamView();
+  else renderBanks();
+}
+
+/* ============================================================
+   主观题模块
+   ============================================================ */
+let mod = 'obj';
+let subjView = 'practice';
+let subjI = 0;
+let subjOpen = false;
+let se = null;          // 主观题考试：{ ids:[], i, open:{} }
+
+function isFav(id){ return store.subjFav.indexOf(id) !== -1; }
+
+/* 把一条答案切成好读的段落：序号、字母项、长段落都断开 */
+function splitBody(body){
+  /* 序号①、汉字序号一、、括号序号（一）、字母项 A.、数字项 1. 都单独起段 */
+  const SEP = new RegExp(
+    '(?=[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳])' +
+    '|(?<=[。；：！？\\n])(?=[一二三四五六七八九十]、)' +
+    '|(?<=[。；：！？\\n])(?=（[一二三四五六七八九十]）)' +
+    '|(?<=[。；：！？\\n])(?=[A-H][\\.、](?!\\d))' +
+    '|(?=[一-十][\\.](?!\\d))' +
+    '|(?=\\d{1,2}[\\.、](?!\\d))'
+  );
+  const out = [];
+  String(body).split(/\n+/).forEach(chunk => {
+    ('\n' + chunk).split(SEP)
+      .forEach(part => { const t = part.replace(/\n/g, '').trim(); if(t) out.push(t); });
+  });
+  /* 太长的段落再按句号切；单句还超长就按逗号切 */
+  const final = [];
+  out.forEach(p => { wrapLong(p, 120).forEach(x => final.push(x)); });
+  return final.length ? final : [String(body)];
+}
+
+function wrapLong(p, limit){
+  if(p.length <= limit) return [p];
+  const res = [];
+  let buf = '';
+  p.split(/(?<=[。！？；])/).forEach(s => {
+    if(s.length > limit){
+      if(buf){ res.push(buf); buf = ''; }
+      let b2 = '';
+      s.split(/(?<=[，、：])/).forEach(part => {
+        if(b2 && (b2 + part).length > limit){ res.push(b2); b2 = part; }
+        else b2 += part;
+      });
+      if(b2) res.push(b2);
+      return;
+    }
+    if(buf && (buf + s).length > limit){ res.push(buf); buf = s; }
+    else buf += s;
+  });
+  if(buf) res.push(buf);
+  return res;
+}
+
+function fillAnswer(box, body){
+  box.textContent = '';
+  splitBody(body).forEach(line => {
+    const p = document.createElement('p');
+    p.textContent = line;
+    box.appendChild(p);
+  });
+}
+
+function setModule(m){
+  mod = m;
+  els('msObj').classList.toggle('is-on', m === 'obj');
+  els('msSubj').classList.toggle('is-on', m === 'subj');
+  els('msObj').setAttribute('aria-selected', m === 'obj' ? 'true' : 'false');
+  els('msSubj').setAttribute('aria-selected', m === 'subj' ? 'true' : 'false');
+  els('navObj').hidden = m !== 'obj';
+  els('navSubj').hidden = m !== 'subj';
+  if(m === 'obj'){
+    els('msNote').textContent = POOL.length + ' 道单选';
+    els('brandMeta').textContent = '题库 · 练习 · 模考';
+    performView('home');
+  }else{
+    els('msNote').textContent = SUBJ.length + ' 道简答';
+    els('brandMeta').textContent = '主观题 · ' + SUBJ.length + ' 道简答';
+    subjI = Math.max(0, Math.min(store.subjPos || 0, SUBJ.length - 1));
+    setSubjView('home');
+  }
+}
+
+function setSubjView(name){
+  subjView = name;
+  hideAllViews();
+  els('viewSubjHome').hidden = name !== 'home';
+  els('viewSubjPractice').hidden = name !== 'practice';
+  els('viewSubjExam').hidden = name !== 'exam';
+  els('viewSubjFav').hidden = name !== 'fav';
+  document.querySelectorAll('#navSubj .navlink').forEach(b => {
+    b.classList.toggle('is-on', b.dataset.subj === name);
+  });
+  if(name === 'home') renderSubjHome();
+  else if(name === 'practice') renderSubjPractice();
+  else if(name === 'exam') renderSubjExamView();
+  else renderFav();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+/* ---------- 主观题 · 首页 ---------- */
+function renderSubjHome(){
+  els('subjFavN').textContent = store.subjFav.length;
+}
+
+/* ---------- 主观题 · 练习 ---------- */
+function renderSubjPractice(){
+  if(!SUBJ.length){
+    els('sTitle').textContent = '没有主观题数据。';
+    return;
+  }
+  subjI = Math.max(0, Math.min(subjI, SUBJ.length - 1));
+  const it = SUBJ[subjI];
+
+  els('sNo').textContent = '第 ' + (subjI + 1) + ' / ' + SUBJ.length + ' 题';
+  els('sChapter').textContent = it.c || '未分章';
+  els('sAttr').hidden = true;
+  els('sTitle').textContent = it.q;
+
+  const faved = isFav(it.id);
+  els('sFav').textContent = faved ? '已收藏' : '收藏';
+  els('sFav').classList.toggle('is-on', faved);
+
+  els('sAns').hidden = !subjOpen;
+  els('sTail').classList.toggle('is-open', subjOpen);
+  els('sAnsBtn').textContent = subjOpen ? '收起答案' : '看参考答案';
+  if(subjOpen) fillAnswer(els('sAns'), it.b);
+
+  els('sCount').textContent = (subjI + 1) + '/' + SUBJ.length;
+  els('sFavCount').textContent = '已收藏 ' + store.subjFav.length + ' 题';
+  els('sPrev').disabled = subjI === 0;
+  els('sNext').disabled = subjI === SUBJ.length - 1;
+
+  const dots = els('sDots');
+  dots.textContent = '';
+  SUBJ.forEach((x, i) => {
+    const b = el('button', 'dot', String(i + 1));
+    b.type = 'button';
+    b.setAttribute('aria-label', '第 ' + (i + 1) + ' 题');
+    if(i === subjI) b.classList.add('is-cur');
+    if(isFav(x.id)) b.classList.add('is-fav');
+    b.addEventListener('click', () => {
+      subjI = i;
+      subjOpen = false;
+      store.subjPos = subjI;
+      saveStore();
+      renderSubjPractice();
+    });
+    dots.appendChild(b);
+  });
+  keepDotVisible(dots, dots.querySelector('.dot.is-cur'));
+
+  store.subjPos = subjI;
+  saveStore();
+}
+
+/* ---------- 主观题 · 考试 ---------- */
+function renderSubjExamView(){
+  if(se && se.done){
+    els('seIdle').hidden = true;
+    els('seRun').hidden = true;
+    els('seDone').hidden = false;
+    els('seSheet').hidden = true;
+    return;
+  }
+  if(se){
+    els('seIdle').hidden = true;
+    els('seRun').hidden = false;
+    els('seDone').hidden = true;
+    els('seSheet').hidden = false;
+    renderSubjExam();
+    return;
+  }
+  els('seIdle').hidden = false;
+  els('seRun').hidden = true;
+  els('seDone').hidden = true;
+  els('seSheet').hidden = true;
+  els('seCount').textContent = '—';
+  els('seDots').textContent = '';
+}
+
+function startSubjExam(){
+  const ids = shuffle(SUBJ.map(x => x.id)).slice(0, Math.min(3, SUBJ.length));
+  se = { ids: ids, i: 0, open: {}, done: false };
+  els('seIdle').hidden = true;
+  els('seDone').hidden = true;
+  els('seRun').hidden = false;
+  els('seSheet').hidden = false;
+  renderSubjExam();
+}
+
+function currentSubj(){
+  return SUBJ.find(x => x.id === se.ids[se.i]);
+}
+
+function renderSubjExam(){
+  if(!se) return;
+  const it = currentSubj();
+  els('seNo').textContent = '第 ' + (se.i + 1) + ' / ' + se.ids.length + ' 题';
+  els('seChapter').textContent = it.c || '未分章';
+  els('seAttr').hidden = true;
+  els('seTitle').textContent = it.q;
+
+  const open = !!se.open[it.id];
+  els('seAns').hidden = !open;
+  els('seTail').classList.toggle('is-open', open);
+  els('seAnsBtn').textContent = open ? '收起答案' : '看参考答案';
+  if(open) fillAnswer(els('seAns'), it.b);
+
+  els('sePrev').disabled = se.i === 0;
+  els('seNext').disabled = se.i === se.ids.length - 1;
+  els('seCount').textContent = (se.i + 1) + '/' + se.ids.length;
+
+  const dots = els('seDots');
+  dots.textContent = '';
+  se.ids.forEach((id, i) => {
+    const b = el('button', 'dot', String(i + 1));
+    b.type = 'button';
+    if(i === se.i) b.classList.add('is-cur');
+    if(se.open[id]) b.classList.add('is-filled');
+    b.addEventListener('click', () => {
+      se.i = i;
+      renderSubjExam();
+    });
+    dots.appendChild(b);
+  });
+}
+
+function submitSubjExam(){
+  if(!se || se.done) return;
+  se.done = true;
+  els('seRun').hidden = true;
+  els('seDone').hidden = false;
+  els('seSheet').hidden = true;
+
+  const list = els('seReview');
+  list.textContent = '';
+  se.ids.forEach((id, i) => {
+    const it = SUBJ.find(x => x.id === id);
+    const li = el('li');
+    const t = el('p', 'rv-t', (i + 1) + '. ' + it.q);
+    const meta = el('div', 'subj-hint', it.c || '');
+    meta.style.margin = '0 0 8px';
+    const a = el('div', 'rv-a');
+    fillAnswer(a, it.b);
+    li.appendChild(t);
+    li.appendChild(meta);
+    li.appendChild(a);
+    list.appendChild(li);
+  });
+  els('seCount').textContent = se.ids.length + ' 题已交';
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+/* ---------- 主观题 · 收藏本 ---------- */
+function renderFav(){
+  const list = els('favList');
+  list.textContent = '';
+  const favs = SUBJ.filter(x => isFav(x.id));
+  els('favCount').textContent = favs.length + ' 题';
+
+  if(!favs.length){
+    const li = el('li');
+    li.style.borderBottom = '0';
+    li.appendChild(el('p', 'empty-line', '还没有收藏。练习或考试里点「收藏」，题目会收到这里。'));
+    list.appendChild(li);
+    return;
+  }
+  favs.forEach(it => {
+    const li = el('li');
+    const label = el('label', 'bk');
+    label.style.cursor = 'pointer';
+    const body = el('span', 'bk-body');
+    body.appendChild(el('span', 'bk-name', it.q));
+    body.appendChild(el('span', 'bk-meta', it.c || ''));
+    label.appendChild(body);
+    label.addEventListener('click', () => {
+      subjI = SUBJ.findIndex(x => x.id === it.id);
+      subjOpen = false;
+      store.subjPos = subjI;
+      saveStore();
+      setSubjView('practice');
+    });
+    const un = el('button', 'link', '取消收藏');
+    un.type = 'button';
+    un.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      toggleFav(it.id);
+      renderFav();
+    });
+    li.appendChild(label);
+    li.appendChild(un);
+    list.appendChild(li);
+  });
+}
+
+function toggleFav(id){
+  const at = store.subjFav.indexOf(id);
+  if(at === -1) store.subjFav.push(id);
+  else store.subjFav.splice(at, 1);
+  saveStore();
+}
+
+/* ============================================================
+   首页
+   ============================================================ */
+function renderHome(){
+  const picked = pstate.picked;
+  /* 「已练 / 正确率」按全部作答记录算（练习 + 模考，取最近一次），和「今日」口径一致 */
+  const doneItems = POOL.filter(it => store.tally[it.key] !== undefined);
+  const doneKeys = doneItems.map(it => it.key);
+  const right = doneItems.filter(it => store.tally[it.key] === 1).length;
+  const wrongCount = store.wrong.filter(k => byKey.has(k)).length;
+
+  els('stTotal').textContent = String(POOL.length);
+  els('stToday').textContent = String(todayCount());
+  els('stDone').textContent = String(doneKeys.length);
+  els('stRate').textContent = doneKeys.length ? Math.round(right / doneKeys.length * 100) + '%' : '—';
+
+  /* 首页说明文字跟着考试设置走 */
+  const cfg0 = examCfg();
+  els('heroLead').textContent = '练习模式边做边给对错和解析；模拟考试随机抽 ' + cfg0.n +
+    ' 题、限时 ' + cfg0.min + ' 分钟自动判分；答错的题自动收进错题本。';
+
+  /* 继续上次进度：按钮文案 + 上次位置 */
+  const canResume = hasResume();
+  els('goPractice').textContent = canResume ? '继续练习' : '开始练习';
+  const rl = els('resumeLine');
+  if(canResume){
+    rl.hidden = false;
+    els('resumeText').textContent = '上次做到第 ' + (pstate.i + 1) + ' / ' + pstate.order.length + ' 题' +
+      (filter === 'wrong' ? '（只看错题）' : '') +
+      (topicFilter !== '全部' ? '（' + topicFilter + '）' : '');
+  }else{
+    rl.hidden = true;
+  }
+
+  const banks = allBanks().filter(b => store.selected.indexOf(b.id) !== -1);
+  els('poolLine').textContent = POOL.length
+    ? '当前题库：' + (banks.length === 1 ? banks[0].name : banks.length + ' 个题库') + ' · ' + POOL.length + ' 题'
+    : '没有勾选任何题库，练习和模考会空着';
+
+  /* 错题按知识点分组 */
+  els('wbCount').textContent = wrongCount + ' 题';
+  const list = els('wbList');
+  list.textContent = '';
+  const wrongItems = store.wrong.map(k => ALL.get(k)).filter(Boolean);
+  const groups = new Map();
+  wrongItems.forEach(it => {
+    if(!groups.has(it.k)) groups.set(it.k, []);
+    groups.get(it.k).push(it);
+  });
+  if(!groups.size){
+    const li = el('li');
+    li.style.borderBottom = '0';
+    li.appendChild(el('p', 'empty-line', '暂时没有错题。练习或考试里答错的题会自动收到这里。'));
+    list.appendChild(li);
+  }else{
+    Array.from(groups.entries())
+      .sort((a, b) => b[1].length - a[1].length)
+      .slice(0, 6)
+      .forEach(([topic, items]) => {
+        const li = el('li');
+        const b = el('button');
+        b.type = 'button';
+        b.appendChild(el('span', 'wtopic', topic));
+        b.appendChild(el('span', 'wcount', items.length + ' 题'));
+        b.addEventListener('click', () => startTopic(topic, true));
+        li.appendChild(b);
+        list.appendChild(li);
+      });
+    if(groups.size > 6){
+      const rest = Array.from(groups.values()).slice(6).reduce((n, a) => n + a.length, 0);
+      const li = el('li');
+      li.style.borderBottom = '0';
+      li.appendChild(el('p', 'empty-line', '另外 ' + (groups.size - 6) + ' 个知识点还有 ' + rest + ' 题，点「刷错题」按知识点过。'));
+      list.appendChild(li);
+    }
+  }
+
+  /* 最近成绩：文字描述，不再只有柱子 */
+  const rcList = els('rcList');
+  rcList.textContent = '';
+  const recent = store.history.slice(0, 5);
+  if(!recent.length){
+    const li = el('li');
+    li.style.borderBottom = '0';
+    li.appendChild(el('p', 'empty-line', '还没有考试记录。考一次，这里会写清楚每套的得分、对了几题、最弱的知识点。'));
+    rcList.appendChild(li);
+    els('rcSummary').textContent = '';
+  }else{
+    const avg = Math.round(recent.reduce((n, h) => n + h.score, 0) / recent.length);
+    const best = Math.max.apply(null, recent.map(h => h.score));
+    els('rcSummary').textContent = '近 ' + recent.length + ' 次平均 ' + avg + ' 分 · 最好 ' + best + ' 分';
+
+    recent.forEach(h => {
+      const li = el('li');
+      const d = new Date(h.ts);
+      li.appendChild(el('span', 'rc-date', (d.getMonth() + 1) + '/' + d.getDate()));
+      li.appendChild(el('span', 'rc-score ' + (h.score >= 60 ? 'hi' : 'lo'), String(h.score)));
+
+      const body = el('span', 'rc-body');
+      const l1 = el('span', 'rc-line');
+      const rightCnt = h.right != null ? h.right : Math.round(h.score / 100 * (h.total || 20));
+      const tot = h.total || 20;
+      l1.appendChild(document.createTextNode('答对 ' + rightCnt + '/' + tot));
+      l1.appendChild(document.createTextNode(' · 用时 ' + fmtClock(h.used || 0)));
+      l1.appendChild(document.createTextNode(' · ' + (h.score >= 60 ? '及格，高出 ' + (h.score - 60) + ' 分' : '差 ' + (60 - h.score) + ' 分及格')));
+      body.appendChild(l1);
+
+      const weak = weakestTopic(h);
+      if(weak){
+        const l2 = el('span', 'rc-line rc-weak', '最弱：' + weak.topic + ' ' + weak.right + '/' + weak.total);
+        body.appendChild(l2);
+      }
+      li.appendChild(body);
+      rcList.appendChild(li);
+    });
+  }
+
+  els('examDate').value = store.examDate || '';
+  updateCountdown();
+}
+
+function updateCountdown(){
+  const val = store.examDate;
+  if(!val){
+    els('cdDays').textContent = '--';
+    els('cdHours').textContent = '--';
+    els('cdMins').textContent = '--';
+    els('cdLabel').textContent = '还没设考试日期';
+    return;
+  }
+  const p = val.split('-').map(Number);
+  const target = new Date(p[0], p[1] - 1, p[2], 0, 0, 0);
+  const diff = target.getTime() - Date.now();
+  const label = p[0] + ' 年 ' + p[1] + ' 月 ' + p[2] + ' 日';
+  if(diff < 0){
+    els('cdDays').textContent = '0';
+    els('cdHours').textContent = '0';
+    els('cdMins').textContent = '0';
+    els('cdLabel').textContent = label + ' 已过 ' + Math.floor(-diff / 86400000) + ' 天';
+    return;
+  }
+  els('cdDays').textContent = String(Math.floor(diff / 86400000));
+  els('cdHours').textContent = String(Math.floor(diff % 86400000 / 3600000));
+  els('cdMins').textContent = String(Math.floor(diff % 3600000 / 60000));
+  els('cdLabel').textContent = Math.floor(diff / 86400000) === 0 ? label + ' · 就是今天' : label;
+}
+
+function openQuestion(key){
+  if(!byKey.has(key)) return;
+  filter = 'all';
+  topicFilter = '全部';
+  pstate.sig = '';
+  setView('practice');
+  ensureOrder();
+  const at = pstate.order.indexOf(key);
+  pstate.i = at >= 0 ? at : 0;
+  noteOpen = false;
+  saveStore();
+  renderPractice();
+}
+
+/* ============================================================
+   题库页
+   ============================================================ */
+function renderBanks(){
+  const list = els('bankList');
+  list.textContent = '';
+  const banks = allBanks();
+  banks.forEach(b => {
+    const li = el('li');
+    const label = el('label', 'bk');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = store.selected.indexOf(b.id) !== -1;
+    cb.addEventListener('change', () => {
+      const at = store.selected.indexOf(b.id);
+      if(cb.checked && at === -1) store.selected.push(b.id);
+      if(!cb.checked && at !== -1) store.selected.splice(at, 1);
+      saveStore();
+      rebuild();
+      renderBanks();
+      updateBrandMeta();
+    });
+    label.appendChild(cb);
+    const body = el('span', 'bk-body');
+    body.appendChild(el('span', 'bk-name', b.name));
+    const withNote = (b.questions || []).filter(q => q.n).length;
+    const st = bankStat(b.id);
+    body.appendChild(el('span', 'bk-meta',
+      (b.questions || []).length + ' 题 · ' + (b.builtin ? '内置' : '导入') +
+      (withNote ? ' · ' + withNote + ' 题有解析' : ' · 无解析')));
+    const sub = el('span', 'bk-stat');
+    if(st.done){
+      sub.textContent = '做过 ' + st.done + ' 题 · 正确率 ' + Math.round(st.right / st.done * 100) + '%' +
+        (st.wrong ? ' · 错题 ' + st.wrong + ' 题' : '');
+    }else{
+      sub.textContent = '还没做过这个题库的题';
+    }
+    body.appendChild(sub);
+    label.appendChild(body);
+    li.appendChild(label);
+
+    if(!b.builtin){
+      const del = el('button', 'link', '删除');
+      del.type = 'button';
+      del.addEventListener('click', () => removeBank(b.id));
+      li.appendChild(del);
+    }
+    list.appendChild(li);
+  });
+
+  els('selStat').textContent = '已选 ' + store.selected.length + ' / ' + banks.length + ' 个 · 共 ' + POOL.length + ' 题';
+}
+
+function removeBank(id){
+  const b = findBank(id);
+  if(!b || b.builtin) return;
+  askConfirm({
+    title: '删除题库',
+    body: '「' + b.name + '」以及它名下的错题和作答记录会一起清掉，不能恢复。',
+    ok: '删除',
+    cancel: '保留',
+    danger: true
+  }).then(ok => {
+    if(!ok) return;
+    const prefix = id + ':';
+    store.banks = store.banks.filter(x => x.id !== id);
+    store.selected = store.selected.filter(x => x !== id);
+    store.wrong = store.wrong.filter(k => k.indexOf(prefix) !== 0);
+    Object.keys(pstate.picked).forEach(k => { if(k.indexOf(prefix) === 0) delete pstate.picked[k]; });
+    if(!store.selected.length) store.selected = [DEFAULT_BANK_ID];
+    saveStore();
+    pstate.sig = '';
+    rebuild();
+    renderBanks();
+    updateBrandMeta();
+  });
+}
+
+/* ---------- 导入 ---------- */
+let pendingImport = null;
+
+function impMsg(text, cls, extra){
+  const box = els('impMsg');
+  box.textContent = '';
+  box.className = 'imp-msg' + (cls ? ' ' + cls : '');
+  box.appendChild(document.createTextNode(text));
+  if(extra && extra.length){
+    const ul = document.createElement('ul');
+    extra.slice(0, 6).forEach(t => ul.appendChild(el('li', '', t)));
+    box.appendChild(ul);
+    if(extra.length > 6) box.appendChild(el('p', '', '……还有 ' + (extra.length - 6) + ' 条'));
+  }
+}
+
+function toIndex(raw, n, i){
+  if(typeof raw === 'number'){
+    if(Number.isInteger(raw) && raw >= 0 && raw < n) return raw;
+    throw new Error('第 ' + (i + 1) + ' 题答案下标超出范围：' + raw + '（用 0 起下标，或写字母）');
+  }
+  const s = String(raw == null ? '' : raw).trim().toUpperCase();
+  const idx = LETTERS.indexOf(s);
+  if(s.length === 1 && idx >= 0 && idx < n) return idx;
+  throw new Error('第 ' + (i + 1) + ' 题答案看不懂：' + raw + '（用 A/B/C/D）');
+}
+
+function normalizeOne(it, i){
+  if(!it || typeof it !== 'object') throw new Error('第 ' + (i + 1) + ' 题不是对象');
+  const stem = it.q || it.question || it.stem || it.title;
+  const opts = it.o || it.options || it.choices;
+  const ansRaw = it.a != null ? it.a : (it.answer != null ? it.answer : it.ans);
+  const note = it.n || it.note || it.explain || it.explanation || '';
+  if(typeof stem !== 'string' || !stem.trim()) throw new Error('第 ' + (i + 1) + ' 题缺题干（q）');
+  if(!Array.isArray(opts) || opts.length < 2) throw new Error('第 ' + (i + 1) + ' 题选项不足两个（o）');
+  if(ansRaw == null) throw new Error('第 ' + (i + 1) + ' 题没有答案（a）');
+  const a = toIndex(ansRaw, opts.length, i);
+  return {
+    id: 'q' + String(i + 1).padStart(3, '0'),
+    q: stem.trim(),
+    o: opts.map(x => String(x).trim()),
+    a: a,
+    n: note ? String(note).trim() : ''
+  };
+}
+
+function parseJSONText(text){
+  let data;
+  try{ data = JSON.parse(text); }
+  catch(e){ throw new Error('JSON 解析失败：' + e.message); }
+
+  // 备份包：{"banks":[{name, questions}]}
+  if(!Array.isArray(data) && Array.isArray(data.banks)){
+    const banks = [], bad = [];
+    data.banks.forEach((b, bi) => {
+      const label = b && b.name ? b.name : ('第 ' + (bi + 1) + ' 个题库');
+      const qs = [];
+      ((b && b.questions) || []).forEach(it => {
+        try{ qs.push(normalizeOne(it, qs.length)); }
+        catch(e){ bad.push(label + ' · ' + e.message); }
+      });
+      if(qs.length) banks.push({ name: label, questions: qs });
+      else if(!qs.length) bad.push(label + ' · 没有可用题目');
+    });
+    if(!banks.length) throw new Error('备份包里没有可用题目');
+    return { banks: banks, questions: [], bad: bad };
+  }
+
+  const arr = Array.isArray(data) ? data : (data.questions || data.list || data.items);
+  const name = (!Array.isArray(data) && (data.name || data.title)) || '';
+  if(!Array.isArray(arr)) throw new Error('没找到题目数组（questions）');
+  const out = [], bad = [];
+  arr.forEach((it, i) => {
+    try{ out.push(normalizeOne(it, out.length)); }
+    catch(e){ bad.push(e.message); }
+  });
+  return { name: name, questions: out, bad: bad };
+}
+
+const TXT_OPT = /^([A-H])\s*[.、．:：)）]\s*(\S.*)$/;
+const TXT_OPT_LOOSE = /^([A-H])\s+(\S.*)$/;
+const TXT_ANS = /^(答案|正确答案|answer|ans)\s*[：:]\s*([A-Ha-h])\b/;
+const TXT_ANS_LOOSE = /^(答案|正确答案|answer|ans)\s*[：:]?\s*([A-Ha-h])\s*$/;
+const TXT_NOTE = /^(解析|说明|note|explain|explanation)\s*[：:]\s*(.*)$/;
+
+function parseTXTBlock(block, seq){
+  const lines = block.split('\n').map(s => s.trim()).filter(Boolean);
+  const stem = [], opts = [];
+  let ans = null, note = '';
+  let mode = 'stem';
+  for(const ln of lines){
+    let m;
+    if((m = TXT_NOTE.exec(ln))){ note = (note ? note + ' ' : '') + m[2].trim(); mode = 'note'; continue; }
+    if((m = TXT_ANS.exec(ln)) || (m = TXT_ANS_LOOSE.exec(ln))){ ans = m[2].toUpperCase(); mode = 'ans'; continue; }
+    if(mode === 'note'){ note += ' ' + ln; continue; }
+    if(mode === 'ans'){ continue; }
+    if((m = TXT_OPT.exec(ln)) || (m = TXT_OPT_LOOSE.exec(ln))){
+      if(opts.length < LETTERS.length){ opts.push(m[2].trim()); mode = 'opt'; continue; }
+    }
+    if(mode === 'opt'){ opts[opts.length - 1] += ' ' + ln; continue; }
+    stem.push(ln.replace(/^\s*\d+\s*[.、．]\s*/, ''));
+  }
+  if(!stem.length) throw new Error('第 ' + seq + ' 块缺题干');
+  if(opts.length < 2) throw new Error('第 ' + seq + ' 块只识别到 ' + opts.length + ' 个选项');
+  if(!ans) throw new Error('第 ' + seq + ' 块没有「答案：」行');
+  const idx = LETTERS.indexOf(ans);
+  if(idx < 0 || idx >= opts.length) throw new Error('第 ' + seq + ' 块答案 ' + ans + ' 超出选项范围');
+  return {
+    id: 'q' + String(seq).padStart(3, '0'),
+    q: stem.join(' ').trim(),
+    o: opts,
+    a: idx,
+    n: note.trim()
+  };
+}
+
+function parseTXTText(text){
+  const raw = text.replace(/\r\n?/g, '\n').trim();
+  if(!raw) throw new Error('内容为空');
+  let blocks = raw.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  if(blocks.length === 1){
+    const parts = raw.split(/\n(?=\s*\d+\s*[.、．]\s*)/);
+    if(parts.length > 1) blocks = parts.map(s => s.trim()).filter(Boolean);
+  }
+  const out = [], bad = [];
+  blocks.forEach((b, bi) => {
+    try{ out.push(parseTXTBlock(b, out.length + 1)); }
+    catch(e){ bad.push(e.message); }
+  });
+  return { name: '', questions: out, bad: bad };
+}
+
+function detectAndParse(text, fileName){
+  const t = text.trim();
+  const looksJSON = t.charAt(0) === '{' || t.charAt(0) === '[';
+  const res = looksJSON ? parseJSONText(t) : parseTXTText(t);
+  if(!res.name && fileName){
+    res.name = fileName.replace(/\.(json|txt)$/i, '');
+  }
+  return res;
+}
+
+async function checkImport(){
+  pendingImport = null;
+  els('impDo').disabled = true;
+  const files = Array.from(els('impFile').files || []);
+  const pasted = els('impText').value.trim();
+  try{
+    let name = '', questions = [], bad = [], banks = [];
+    if(files.length){
+      for(const f of files){
+        const text = await f.text();
+        const r = detectAndParse(text, f.name);
+        if(r.banks) banks = banks.concat(r.banks);
+        else questions = questions.concat(r.questions);
+        bad = bad.concat((r.bad || []).map(x => r.banks ? x : f.name + ' · ' + x));
+        if(!name && r.name) name = r.name;
+      }
+      if(files.length > 1) name = (name ? name + ' 等 ' : '') + files.length + ' 个文件';
+    }else if(pasted){
+      const r = detectAndParse(pasted, '');
+      if(r.banks) banks = banks.concat(r.banks);
+      else questions = r.questions;
+      bad = r.bad || [];
+      name = r.name || '';
+    }else{
+      impMsg('先选文件，或者把内容粘进来。', 'is-bad');
+      return;
+    }
+
+    if(questions.length) banks.push({ name: name || '', questions: questions });
+
+    const typed = els('impName').value.trim();
+    const stamp = new Date().toLocaleString('zh-CN', { month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+
+    banks = banks
+      .map(b => ({
+        name: (b.name || '').trim(),
+        questions: (b.questions || []).map((q, i) => ({ ...q, id: 'q' + String(i + 1).padStart(3, '0') }))
+      }))
+      .filter(b => b.questions.length);
+
+    if(!banks.length){
+      impMsg('一题都没识别出来。检查格式：TXT 每题要有「答案：B」这样的行。', 'is-bad', bad);
+      return;
+    }
+
+    banks.forEach((b, i) => {
+      if(banks.length === 1){
+        b.name = typed || b.name || ('导入题库 ' + stamp);
+      }else{
+        b.name = b.name || ('导入题库 ' + (i + 1) + ' · ' + stamp);
+      }
+    });
+
+    const total = banks.reduce((n, b) => n + b.questions.length, 0);
+    const withNote = banks.reduce((n, b) => n + b.questions.filter(q => q.n).length, 0);
+    pendingImport = { banks: banks };
+    els('impDo').disabled = false;
+    impMsg(
+      (banks.length > 1 ? '识别到 ' + banks.length + ' 个题库，共 ' : '可导入「' + banks[0].name + '」：') + total + ' 题' +
+      (bad.length ? '，有 ' + bad.length + ' 处问题会被跳过' : '') +
+      (withNote ? '，其中 ' + withNote + ' 题带解析' : '，没有解析'),
+      bad.length ? '' : 'is-ok', bad);
+  }catch(e){
+    impMsg(e.message || String(e), 'is-bad');
+  }
+}
+
+function doImport(){
+  if(!pendingImport) return;
+  const stamp = Date.now().toString(36);
+  const added = pendingImport.banks.map((b, i) => ({
+    id: 'u' + stamp + '_' + i,
+    name: b.name,
+    builtin: false,
+    questions: b.questions
+  }));
+  const before = store.banks.length;
+  store.banks.push(...added);
+  added.forEach(b => store.selected.push(b.id));
+  rebuild();
+  if(!saveStore()){
+    store.banks.length = before;
+    const ids = new Set(added.map(b => b.id));
+    store.selected = store.selected.filter(x => !ids.has(x));
+    rebuild();
+    impMsg('浏览器本地存储放不下了（约 5MB），题库太大。可以删掉旧题库再试，或者先导出备份。', 'is-bad');
+    return;
+  }
+  pendingImport = null;
+  els('impFile').value = '';
+  els('impText').value = '';
+  els('impName').value = '';
+  els('impDo').disabled = true;
+  pstate.sig = '';
+  renderBanks();
+  updateBrandMeta();
+  const total = added.reduce((n, b) => n + b.questions.length, 0);
+  impMsg('已导入 ' + added.length + ' 个题库、共 ' + total + ' 题，并已勾选。', 'is-ok');
+}
+
+function exportBanks(){
+  if(!store.banks.length){
+    impMsg('还没有导入的题库。内置题库不用备份——它就在这个 HTML 文件里。', '');
+    return;
+  }
+  const payload = {
+    name: '习概刷题题库备份',
+    banks: store.banks.map(b => ({
+      name: b.name,
+      questions: b.questions.map(q => {
+        const o = { q: q.q, o: q.o, a: q.a };
+        if(q.n) o.n = q.n;
+        return o;
+      })
+    }))
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 1)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'xigai-banks-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  impMsg('已导出 ' + store.banks.length + ' 个导入题库的备份，换浏览器或清了缓存都能用它恢复。', 'is-ok');
+}
+
+/* ============================================================
+   练习
+   ============================================================ */
+let topicFilter = '全部';
+
+function ensureOrder(){
+  const sig = (filter === 'wrong' ? 'w' : 'a') + (pstate.shuffled ? 's' : 'q') +
+    '|' + POOL.length + '|' + topicFilter;
+  if(sig !== pstate.sig){
+    let keys = POOL.map(x => x.key);
+    if(filter === 'wrong') keys = keys.filter(k => store.wrong.indexOf(k) !== -1);
+    if(topicFilter !== '全部') keys = keys.filter(k => (byKey.get(k) || {}).k === topicFilter);
+    if(pstate.shuffled) keys = shuffle(keys);
+    pstate.sig = sig;
+    pstate.order = keys;
+    pstate.i = 0;
+  }
+}
+
+/* 知识点下拉：按当前题池里实际出现的知识点生成 */
+function renderTopicOptions(){
+  const sel = els('pTopic');
+  const topics = [];
+  POOL.forEach(it => { if(it.k && topics.indexOf(it.k) === -1) topics.push(it.k); });
+  topics.sort();
+  const want = ['全部'].concat(topics);
+  const now = want.join('\u0000');
+  if(sel.dataset.sig === now) return;
+  sel.dataset.sig = now;
+  sel.textContent = '';
+  want.forEach(t => {
+    const o = document.createElement('option');
+    o.value = t;
+    o.textContent = t === '全部' ? '全部知识点（' + POOL.length + ' 题）' : t;
+    sel.appendChild(o);
+  });
+  if(want.indexOf(topicFilter) === -1) topicFilter = '全部';
+  sel.value = topicFilter;
+}
+
+/* 从首页或错题本按知识点进入 */
+function startTopic(topic, onlyWrong){
+  topicFilter = topic || '全部';
+  filter = onlyWrong ? 'wrong' : 'all';
+  pstate.sig = '';
+  pstate.i = 0;
+  if(!POOL.length){ setView('banks'); return; }
+  setView('practice');
+  renderPractice();
+}
+
+function keepDotVisible(container, node){
+  if(!node) return;
+  const cr = container.getBoundingClientRect();
+  const nr = node.getBoundingClientRect();
+  if(nr.top < cr.top) container.scrollTop -= (cr.top - nr.top) + 4;
+  else if(nr.bottom > cr.bottom) container.scrollTop += (nr.bottom - cr.bottom) + 4;
+}
+
+function renderPractice(){
+  ensureOrder();
+  renderTopicOptions();
+  const list = pstate.order;
+  const stem = els('pStem');
+  const opts = els('pOpts');
+  const fb = els('pFb');
+  opts.textContent = '';
+  fb.textContent = '';
+  fb.className = 'fb';
+  els('pNote').hidden = !list.length;
+  els('pSrc').textContent = '';
+  els('pTag').textContent = '';
+
+  if(!list.length){
+    els('pNo').textContent = '';
+    if(!POOL.length){
+      stem.textContent = '没有可以做的题。';
+      fb.className = 'fb is-note';
+      fb.appendChild(el('span', 'tag', '空'));
+      fb.appendChild(document.createTextNode('还没勾选题库，去「题库」里选一个，或者导入自己的。'));
+      fb.appendChild(document.createElement('br'));
+      const go = el('button', 'link', '去选题库 →');
+      go.type = 'button';
+      go.addEventListener('click', () => setView('banks'));
+      fb.appendChild(go);
+    }else{
+      stem.textContent = '错题本还是空的。';
+      fb.className = 'fb is-note';
+      fb.appendChild(el('span', 'tag', '空'));
+      fb.appendChild(document.createTextNode('做题时答错的会自动进来，回首页看看。'));
+    }
+    els('pPrev').disabled = true;
+    els('pNext').disabled = true;
+    renderSheet();
+    return;
+  }
+
+  pstate.i = Math.max(0, Math.min(pstate.i, list.length - 1));
+  const i = pstate.i;
+  const item = byKey.get(list[i]);
+  const picked = pstate.picked[item.key];
+
+  els('pNo').textContent = '第 ' + (i + 1) + ' / ' + list.length + ' 题';
+  els('pTag').textContent = item.k;
+  els('pSrc').textContent = srcLabel(item);
+  stem.textContent = item.q;
+
+  item.o.forEach((text, idx) => {
+    const b = el('button', 'opt');
+    b.type = 'button';
+    b.appendChild(el('span', 'letter', LETTERS[idx]));
+    b.appendChild(el('span', 'otext', text));
+    if(picked !== undefined){
+      b.disabled = true;
+      if(idx === item.a) b.classList.add('is-right');
+      else if(idx === picked) b.classList.add('is-wrong');
+    }
+    b.addEventListener('click', () => pickPractice(item.key, idx));
+    opts.appendChild(b);
+  });
+
+  if(picked !== undefined){
+    const ok = picked === item.a;
+    fb.className = 'fb ' + (ok ? 'is-ok' : 'is-bad');
+    fb.appendChild(el('span', 'tag', ok ? '对' : '错'));
+    if(ok){
+      fb.appendChild(document.createTextNode('答对了。' + (item.n ? ' ' + item.n : '')));
+    }else{
+      fb.appendChild(document.createTextNode('答错了，正确答案是 ' + LETTERS[item.a] + '。'));
+      /* 为什么你选的那个不对 */
+      const why = (item.w && item.w[picked]) ? item.w[picked] : '';
+      const box = el('span', 'why');
+      box.appendChild(document.createTextNode('你选的 ' + LETTERS[picked] + '「' + item.o[picked] + '」：'));
+      box.appendChild(document.createElement('br'));
+      box.appendChild(document.createTextNode(why || '这个选项与题干问的内容不对应。'));
+      if(item.n){
+        box.appendChild(document.createElement('br'));
+        box.appendChild(document.createTextNode('正确答案 ' + LETTERS[item.a] + '：' + item.n));
+      }
+      fb.appendChild(box);
+    }
+    els('pNote').textContent = '收起解析';
+  }else if(noteOpen){
+    fb.className = 'fb is-note';
+    fb.appendChild(el('span', 'tag', '析'));
+    fb.appendChild(document.createTextNode(item.n || '这个题库没有提供解析。'));
+    els('pNote').textContent = '收起解析';
+  }else{
+    els('pNote').textContent = '看解析';
+  }
+
+  els('pPrev').disabled = i === 0;
+  els('pNext').disabled = i === list.length - 1;
+  els('wrongToggle').classList.toggle('is-on', filter === 'wrong');
+  els('shuffleToggle').classList.toggle('is-on', pstate.shuffled);
+  saveStore();
+  renderSheet();
+}
+
+function pickPractice(key, idx){
+  if(pstate.picked[key] !== undefined) return;
+  const item = byKey.get(key);
+  if(!item) return;
+  pstate.picked[key] = idx;
+  recordAnswer(key, idx === item.a);
+  if(idx === item.a){
+    const at = store.wrong.indexOf(key);
+    if(at !== -1) store.wrong.splice(at, 1);
+  }else if(store.wrong.indexOf(key) === -1){
+    store.wrong.push(key);
+  }
+  saveStore();
+  renderPractice();
+}
+
+function renderSheet(){
+  const dots = els('dots');
+  dots.textContent = '';
+  els('sheetFoot').hidden = false;
+  els('dotsNote').hidden = true;
+
+  const list = pstate.order;
+  const answered = list.filter(k => pstate.picked[k] !== undefined).length;
+  els('sheetCount').textContent = answered + '/' + list.length;
+
+  list.forEach((key, idx) => {
+    const item = byKey.get(key);
+    const b = el('button', 'dot', String(idx + 1));
+    b.type = 'button';
+    b.setAttribute('aria-label', '第 ' + (idx + 1) + ' 题');
+    const picked = pstate.picked[key];
+    if(picked !== undefined) b.classList.add(picked === item.a ? 'is-ok' : 'is-bad');
+    if(idx === pstate.i) b.classList.add('is-cur');
+    b.addEventListener('click', () => {
+      pstate.i = idx;
+      noteOpen = false;
+      saveStore();
+      renderPractice();
+    });
+    dots.appendChild(b);
+  });
+  keepDotVisible(dots, dots.querySelector('.dot.is-cur'));
+}
+
+/* ============================================================
+   考试
+   ============================================================ */
+let exam = null;
+
+function clampInt(v, lo, hi, dflt){
+  const n = parseInt(v, 10);
+  if(!isFinite(n)) return dflt;
+  return Math.max(lo, Math.min(hi, n));
+}
+
+/* 当前考试设置：题数 / 分钟 */
+function examCfg(){
+  const cfg = store.examCfg || (store.examCfg = { n: 20, min: 20 });
+  cfg.n = clampInt(cfg.n, 1, Math.max(1, POOL.length || 1), 20);
+  cfg.min = clampInt(cfg.min, 1, 180, 20);
+  return cfg;
+}
+
+function renderExamCfg(){
+  const cfg = examCfg();
+  els('cfgN').value = String(cfg.n);
+  els('cfgN').max = String(Math.max(1, POOL.length));
+  els('cfgMin').value = String(cfg.min);
+  els('perScore').textContent = String(Math.round(100 / cfg.n * 10) / 10);
+  els('cfgHint').textContent = POOL.length
+    ? '题库里现在有 ' + POOL.length + ' 题，最多出 ' + POOL.length + ' 题；时长可以填 1–180 分钟。'
+    : '没有勾选题库，先去「题库」选一个。';
+}
+
+function renderExamView(){
+  if(exam && !exam.done){
+    els('examIdle').hidden = true;
+    els('examRun').hidden = false;
+    els('examDone').hidden = true;
+    renderExam();
+  }else if(exam && exam.done){
+    els('examIdle').hidden = true;
+    els('examRun').hidden = true;
+    els('examDone').hidden = false;
+    renderExamSheet();
+  }else{
+    els('examIdle').hidden = false;
+    els('examRun').hidden = true;
+    els('examDone').hidden = true;
+    renderExamCfg();
+    els('examStart').disabled = !POOL.length;
+    const last = store.history[0];
+    els('examLast').textContent = POOL.length
+      ? (last ? ('上次 ' + last.score + ' 分 · ' + new Date(last.ts).toLocaleDateString('zh-CN')) : '还没有考试记录')
+      : '没有勾选题库，先去「题库」选一个';
+    renderExamSheet();
+  }
+}
+
+function startExam(){
+  if(!POOL.length){ setView('banks'); return; }
+  const cfg = examCfg();
+  const n = Math.min(cfg.n, POOL.length);
+  const keys = shuffle(POOL.map(x => x.key)).slice(0, n);
+  if(exam && exam.timerId) clearInterval(exam.timerId);
+  exam = { keys: keys, i: 0, answers: {}, left: cfg.min * 60, timerId: null, done: false, limit: cfg.min * 60 };
+  if(view !== 'exam') setView('exam');
+  els('examIdle').hidden = true;
+  els('examDone').hidden = true;
+  els('examRun').hidden = false;
+  els('examClock').textContent = fmtClock(exam.left);
+  els('examClock').classList.remove('is-low');
+  exam.timerId = setInterval(tickClock, 1000);
+  renderExam();
+  renderExamSheet();
+}
+
+function tickClock(){
+  if(!exam || exam.done) return;
+  els('examClock').textContent = fmtClock(exam.left);
+  els('examClock').classList.toggle('is-low', exam.left <= 120);
+  if(exam.left <= 0){ submitExam(true); return; }
+  exam.left -= 1;
+}
+
+function renderExam(){
+  if(!exam) return;
+  const item = byKey.get(exam.keys[exam.i]);
+  const opts = els('examOpts');
+  els('examNo').textContent = '第 ' + (exam.i + 1) + ' / ' + exam.keys.length + ' 题';
+  els('examSrc').textContent = srcLabel(item);
+  els('examStem').textContent = item.q;
+  opts.textContent = '';
+  const got = exam.answers[item.key];
+  item.o.forEach((text, idx) => {
+    const b = el('button', 'opt');
+    b.type = 'button';
+    b.appendChild(el('span', 'letter', LETTERS[idx]));
+    b.appendChild(el('span', 'otext', text));
+    if(idx === got) b.classList.add('is-picked');
+    b.addEventListener('click', () => {
+      if(!exam || exam.done) return;
+      exam.answers[item.key] = idx;
+      recordAnswer(item.key, idx === item.a);
+      saveStore();
+      renderExam();
+      renderExamSheet();
+    });
+    opts.appendChild(b);
+  });
+  els('examPrev').disabled = exam.i === 0;
+  els('examNext').disabled = exam.i === exam.keys.length - 1;
+}
+
+function renderExamSheet(){
+  const dots = els('exDots');
+  dots.textContent = '';
+  if(!exam){
+    els('exSheetCount').textContent = '—';
+    els('exDotsNote').hidden = false;
+    els('examQuit').textContent = '放弃本卷';
+    return;
+  }
+  els('exDotsNote').hidden = true;
+  els('examQuit').textContent = exam.done ? '回首页' : '放弃本卷';
+  const answered = exam.keys.filter(k => exam.answers[k] !== undefined).length;
+  els('exSheetCount').textContent = exam.done ? exam.keys.length + ' 题已判' : answered + '/' + exam.keys.length;
+  exam.keys.forEach((key, idx) => {
+    const item = byKey.get(key);
+    const b = el('button', 'dot', String(idx + 1));
+    b.type = 'button';
+    b.setAttribute('aria-label', '第 ' + (idx + 1) + ' 题');
+    const got = exam.answers[key];
+    if(exam.done){
+      b.disabled = true;
+      b.classList.add(got === item.a ? 'is-ok' : 'is-bad');
+    }else if(got !== undefined){
+      b.classList.add('is-filled');
+    }
+    if(!exam.done && idx === exam.i) b.classList.add('is-cur');
+    b.addEventListener('click', () => {
+      if(!exam || exam.done) return;
+      exam.i = idx;
+      renderExam();
+      renderExamSheet();
+    });
+    dots.appendChild(b);
+  });
+  keepDotVisible(dots, dots.querySelector('.dot.is-cur'));
+}
+
+function submitExam(force){
+  if(!exam || exam.done) return;
+  const unanswered = exam.keys.filter(k => exam.answers[k] === undefined).length;
+  if(!force){
+    askConfirm({
+      title: unanswered > 0 ? '还有 ' + unanswered + ' 题没答' : '确定交卷？',
+      body: unanswered > 0
+        ? '没答的题按错计，交卷后不能修改。'
+        : '全部 ' + exam.keys.length + ' 题都答完了，交卷后不能修改。',
+      ok: '交卷',
+      cancel: '再检查一下'
+    }).then(ok => { if(ok) submitExam(true); });
+    return;
+  }
+  exam.done = true;
+  if(exam.timerId){ clearInterval(exam.timerId); exam.timerId = null; }
+
+  let correct = 0;
+  const byTopic = {};
+  exam.keys.forEach(k => {
+    const item = byKey.get(k);
+    if(!item) return;
+    const t = item.k || '未分类';
+    if(!byTopic[t]) byTopic[t] = { right: 0, total: 0 };
+    byTopic[t].total += 1;
+    if(exam.answers[k] === item.a){
+      correct += 1;
+      byTopic[t].right += 1;
+      const at = store.wrong.indexOf(k);
+      if(at !== -1) store.wrong.splice(at, 1);
+    }else if(store.wrong.indexOf(k) === -1){
+      store.wrong.push(k);
+    }
+  });
+
+  const score = Math.round(correct / exam.keys.length * 100);
+  const used = (exam.limit || exam.left) - exam.left;
+  store.history.unshift({ ts: Date.now(), score: score, total: exam.keys.length, used: used, right: correct, byTopic: byTopic });
+  store.history = store.history.slice(0, 20);
+  saveStore();
+
+  els('resScore').textContent = String(score);
+  els('resScore').style.color = score >= 60 ? 'var(--green)' : 'var(--red)';
+  els('resMeta').textContent = '答对 ' + correct + '/' + exam.keys.length +
+    ' · 正确率 ' + Math.round(correct / exam.keys.length * 100) + '% · 用时 ' + fmtClock(used);
+
+  const list = els('resReview');
+  list.textContent = '';
+  exam.keys.forEach((k, idx) => {
+    const item = byKey.get(k);
+    const got = exam.answers[k];
+    const ok = got === item.a;
+    const li = el('li', ok ? 'ok' : 'bad');
+    li.appendChild(el('p', 'rv-q', (idx + 1) + '. ' + item.q));
+    const d = el('p', 'rv-a');
+    d.appendChild(el('span', ok ? 'ok-t' : 'bad-t', got === undefined ? '未作答' : '你选 ' + LETTERS[got]));
+    d.appendChild(document.createTextNode('　正确答案 '));
+    d.appendChild(el('b', '', LETTERS[item.a] + '. ' + item.o[item.a]));
+    if(!ok && got !== undefined){
+      const why = (item.w && item.w[got]) ? item.w[got] : '这个选项与题干问的内容不对应。';
+      d.appendChild(document.createElement('br'));
+      d.appendChild(document.createTextNode('你选的 ' + LETTERS[got] + ' 为什么不对：' + why));
+    }
+    if(item.n){
+      d.appendChild(document.createElement('br'));
+      d.appendChild(document.createTextNode(item.n));
+    }
+    li.appendChild(d);
+    list.appendChild(li);
+  });
+
+  els('examRun').hidden = true;
+  els('examDone').hidden = false;
+  renderExamSheet();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function quitExam(){
+  if(!exam || exam.done){ setView('home'); return; }
+  askConfirm({
+    title: '放弃本卷？',
+    body: '已答的题不会计入成绩，也不会进错题本。',
+    ok: '放弃',
+    cancel: '继续考',
+    danger: true
+  }).then(ok => {
+    if(!ok) return;
+    if(exam && exam.timerId){ clearInterval(exam.timerId); exam.timerId = null; }
+    exam = null;
+    performView('home');
+  });
+}
+
+function updateBrandMeta(){
+  const banks = allBanks();
+  els('brandMeta').textContent = banks.length + ' 个题库 · ' + POOL.length + ' 题在练';
+}
+
+/* ============================================================
+   事件
+   ============================================================ */
+document.querySelectorAll('.navlink').forEach(b => {
+  b.addEventListener('click', () => setView(b.dataset.view));
+});
+document.querySelectorAll('[data-goto]').forEach(b => {
+  b.addEventListener('click', () => setView(b.dataset.goto));
+});
+function restartPractice(){
+  filter = 'all';
+  topicFilter = '全部';
+  pstate.sig = '';
+  pstate.i = 0;
+  noteOpen = false;
+  saveStore();
+  if(!POOL.length){ setView('banks'); return; }
+  setView('practice');
+}
+
+els('brand').addEventListener('click', () => {
+  if(mod === 'subj') setSubjView('home');
+  else setView('home');
+});
+
+/* ---------- 主观题事件 ---------- */
+els('msObj').addEventListener('click', () => setModule('obj'));
+els('msSubj').addEventListener('click', () => setModule('subj'));
+document.querySelectorAll('#navSubj .navlink').forEach(b => {
+  b.addEventListener('click', () => setSubjView(b.dataset.subj));
+});
+els('sPrev').addEventListener('click', () => {
+  if(subjI > 0){ subjI -= 1; subjOpen = false; renderSubjPractice(); }
+});
+els('sNext').addEventListener('click', () => {
+  if(subjI < SUBJ.length - 1){ subjI += 1; subjOpen = false; renderSubjPractice(); }
+});
+els('sAnsBtn').addEventListener('click', () => { subjOpen = !subjOpen; renderSubjPractice(); });
+els('sFav').addEventListener('click', () => {
+  toggleFav(SUBJ[subjI].id);
+  renderSubjPractice();
+});
+els('subjGoPractice').addEventListener('click', () => setSubjView('practice'));
+els('subjGoExam').addEventListener('click', () => setSubjView('exam'));
+els('seStart').addEventListener('click', startSubjExam);
+els('sePrev').addEventListener('click', () => { if(se && se.i > 0){ se.i -= 1; renderSubjExam(); } });
+els('seNext').addEventListener('click', () => { if(se && se.i < se.ids.length - 1){ se.i += 1; renderSubjExam(); } });
+els('seAnsBtn').addEventListener('click', () => {
+  if(!se) return;
+  const it = currentSubj();
+  se.open[it.id] = !se.open[it.id];
+  renderSubjExam();
+});
+els('seSubmit').addEventListener('click', submitSubjExam);
+els('seQuit').addEventListener('click', () => {
+  askConfirm({ title: '放弃本卷？', body: '这一套的三道题不会记下来。', ok: '放弃', cancel: '继续', danger: true })
+    .then(ok => { if(ok){ se = null; setSubjView('practice'); } });
+});
+els('seAgain').addEventListener('click', () => { se = null; startSubjExam(); });
+els('seBack').addEventListener('click', () => { se = null; setSubjView('practice'); });
+els('quoteNext').addEventListener('click', nextQuote);
+els('quoteMode').addEventListener('click', () => {
+  quoteMode = quoteMode === 'lzl' ? 'normal' : 'lzl';
+  quoteIdx = -1;
+  nextQuote();
+});
+els('quoteExpand').addEventListener('click', () => {
+  els('quoteText').classList.remove('is-clamped');
+  els('quoteExpand').hidden = true;
+});
+
+/* 考试设置：题数 / 分钟 */
+function onCfgChange(){
+  const cfg = examCfg();
+  cfg.n = clampInt(els('cfgN').value, 1, Math.max(1, POOL.length || 1), cfg.n);
+  cfg.min = clampInt(els('cfgMin').value, 1, 180, cfg.min);
+  saveStore();
+  renderExamCfg();
+  if(view === 'home') renderHome();
+}
+els('cfgN').addEventListener('change', onCfgChange);
+els('cfgMin').addEventListener('change', onCfgChange);
+els('cfgN').addEventListener('blur', onCfgChange);
+els('cfgMin').addEventListener('blur', onCfgChange);
+els('goPractice').addEventListener('click', () => {
+  if(!POOL.length){ setView('banks'); return; }
+  if(hasResume()){ setView('practice'); return; }   // 接着上次的位置
+  restartPractice();
+});
+els('restartPractice').addEventListener('click', restartPractice);
+els('goExam').addEventListener('click', () => {
+  if(!POOL.length){ setView('banks'); return; }
+  setView('exam');
+});
+els('goWrong').addEventListener('click', () => {
+  if(!store.wrong.length) return;
+  filter = 'wrong'; topicFilter = '全部'; pstate.sig = ''; pstate.i = 0;
+  setView('practice');
+});
+els('clearWrong').addEventListener('click', () => {
+  if(!store.wrong.length) return;
+  askConfirm({
+    title: '清空错题本？',
+    body: '会清掉 ' + store.wrong.length + ' 道错题。已做过的对错记录不受影响。',
+    ok: '清空',
+    cancel: '留着',
+    danger: true
+  }).then(ok => {
+    if(!ok) return;
+    store.wrong = [];
+    saveStore();
+    if(filter === 'wrong') pstate.sig = '';
+    renderHome();
+  });
+});
+els('examDate').addEventListener('change', e => {
+  store.examDate = e.target.value || '';
+  saveStore();
+  updateCountdown();
+});
+els('clearDate').addEventListener('click', () => {
+  store.examDate = '';
+  els('examDate').value = '';
+  saveStore();
+  updateCountdown();
+});
+
+els('selAll').addEventListener('click', () => {
+  store.selected = allBanks().map(b => b.id);
+  saveStore();
+  rebuild();
+  pstate.sig = '';
+  renderBanks();
+  updateBrandMeta();
+});
+els('selNone').addEventListener('click', () => {
+  store.selected = [];
+  saveStore();
+  rebuild();
+  pstate.sig = '';
+  renderBanks();
+  updateBrandMeta();
+});
+
+els('impCheck').addEventListener('click', checkImport);
+els('impDo').addEventListener('click', doImport);
+els('expBanks').addEventListener('click', exportBanks);
+els('impFile').addEventListener('change', () => { if(els('impFile').files.length) checkImport(); });
+
+els('pPrev').addEventListener('click', () => {
+  if(pstate.i > 0){ pstate.i -= 1; noteOpen = false; saveStore(); renderPractice(); }
+});
+els('pNext').addEventListener('click', () => {
+  if(pstate.i < pstate.order.length - 1){ pstate.i += 1; noteOpen = false; saveStore(); renderPractice(); }
+});
+els('pNote').addEventListener('click', () => { noteOpen = !noteOpen; renderPractice(); });
+els('shuffleToggle').addEventListener('click', () => {
+  pstate.shuffled = !pstate.shuffled;
+  pstate.sig = '';
+  pstate.i = 0;
+  noteOpen = false;
+  saveStore();
+  renderPractice();
+});
+els('wrongToggle').addEventListener('click', () => {
+  filter = filter === 'wrong' ? 'all' : 'wrong';
+  pstate.sig = '';
+  pstate.i = 0;
+  noteOpen = false;
+  renderPractice();
+});
+els('pTopic').addEventListener('change', e => {
+  topicFilter = e.target.value || '全部';
+  pstate.sig = '';
+  pstate.i = 0;
+  noteOpen = false;
+  renderPractice();
+});
+
+els('examStart').addEventListener('click', startExam);
+els('examQuit').addEventListener('click', quitExam);
+els('examPrev').addEventListener('click', () => {
+  if(exam && exam.i > 0){ exam.i -= 1; renderExam(); renderExamSheet(); }
+});
+els('examNext').addEventListener('click', () => {
+  if(exam && exam.i < exam.keys.length - 1){ exam.i += 1; renderExam(); renderExamSheet(); }
+});
+els('examSubmit').addEventListener('click', () => submitExam(false));
+els('resAgain').addEventListener('click', startExam);
+els('resPractice').addEventListener('click', () => {
+  filter = store.wrong.length ? 'wrong' : 'all';
+  topicFilter = '全部';
+  pstate.sig = '';
+  pstate.i = 0;
+  setView('practice');
+});
+
+/* 弹窗按钮与键盘 */
+els('modalOk').addEventListener('click', () => closeModal(true));
+els('modalCancel').addEventListener('click', () => closeModal(false));
+els('modalMask').addEventListener('click', () => closeModal(false));
+document.addEventListener('keydown', e => {
+  if(!modalOpen) return;
+  if(e.key === 'Escape'){ e.preventDefault(); closeModal(false); }
+  else if(e.key === 'Enter'){ e.preventDefault(); closeModal(true); }
+});
+
+document.addEventListener('keydown', e => {
+  if(modalOpen) return;
+  if(mod === 'subj') return;
+  if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if(view === 'home' || view === 'banks') return;
+  const k = e.key.toLowerCase();
+  let idx = -1;
+  if('1234'.indexOf(k) !== -1) idx = Number(k) - 1;
+  else if('abcd'.indexOf(k) !== -1) idx = 'abcd'.indexOf(k);
+  if(idx !== -1){
+    if(view === 'practice'){
+      const key = pstate.order[pstate.i];
+      if(key) pickPractice(key, idx);
+    }else if(exam && !exam.done){
+      const key = exam.keys[exam.i];
+      if(key){ exam.answers[key] = idx; renderExam(); renderExamSheet(); }
+    }
+    return;
+  }
+  if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+    const dir = e.key === 'ArrowLeft' ? -1 : 1;
+    if(view === 'practice'){
+      const n = pstate.i + dir;
+      if(n >= 0 && n < pstate.order.length){ pstate.i = n; noteOpen = false; saveStore(); renderPractice(); }
+    }else if(exam && !exam.done){
+      const n = exam.i + dir;
+      if(n >= 0 && n < exam.keys.length){ exam.i = n; renderExam(); renderExamSheet(); }
+    }
+  }
+});
+
+/* ============================================================
+   启动
+   ============================================================ */
+/* 手机上答题卡默认收起：首屏留给题目，点计数展开 */
+function isMobile(){ return window.matchMedia('(max-width: 760px)').matches; }
+
+function syncSheetMode(){
+  const mobile = isMobile();
+  [['pTog', 'pSheet'], ['eTog', 'eSheet']].forEach(([btnId, sheetId]) => {
+    const btn = els(btnId), sheet = els(sheetId);
+    if(!btn || !sheet) return;
+    if(!mobile){
+      sheet.classList.remove('is-collapsed');
+      btn.setAttribute('aria-expanded', 'true');
+      delete sheet.dataset.userTouched;
+      return;
+    }
+    if(sheet.dataset.userTouched) return;
+    sheet.classList.add('is-collapsed');
+    btn.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function setupSheetToggles(){
+  [['pTog', 'pSheet'], ['eTog', 'eSheet']].forEach(([btnId, sheetId]) => {
+    const btn = els(btnId), sheet = els(sheetId);
+    if(!btn || !sheet) return;
+    btn.addEventListener('click', () => {
+      const collapsed = sheet.classList.toggle('is-collapsed');
+      sheet.dataset.userTouched = '1';
+      btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
+  });
+  syncSheetMode();
+  let t = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(t);
+    t = setTimeout(syncSheetMode, 150);
+  });
+}
+
+setInterval(() => { if(view === 'home') updateCountdown(); }, 30000);
+setupSheetToggles();
+nextQuote();
+updateBrandMeta();
+setView('home');
+
+/* 壳版：正文由 index.html 拉取后写入，SW 注册交给壳 */
+window.__XIGAI_BOOTED__ = 1;
+</script>
+</body>
+</html>
