@@ -476,6 +476,29 @@
   .subj-review .rv-t{margin:0 0 8px;font-size:17px;line-height:1.6;font-weight:600}
   .subj-review .rv-a{margin:0;font-size:14px;line-height:1.9;color:var(--ink-2)}
 
+  /* ---------- 考试详情 ---------- */
+  .rc-more{
+    flex:0 0 auto;align-self:center;margin-left:10px;appearance:none;
+    border:1px solid var(--rule);border-radius:2px;background:transparent;
+    color:var(--ink-2);font:inherit;font-size:12px;padding:4px 10px;cursor:pointer;white-space:nowrap;
+  }
+  .rc-more:hover{border-color:var(--ink);color:var(--ink)}
+  .dx-head{padding-bottom:16px;border-bottom:1px solid var(--rule)}
+  .dx-back{margin:0 0 12px}
+  .dx-title{margin:0 0 6px;font-size:26px;line-height:1.3;font-weight:600}
+  .dx-meta{margin:0;font-size:13px;color:var(--ink-2)}
+  .dx-empty{margin:22px 0;font-size:14px;color:var(--ink-2)}
+  .dx-n{margin:22px 0 10px;font-size:13px;color:var(--ink-2)}
+  .dx-list{margin:0;padding:0;list-style:none}
+  .dx-item{padding:16px 0;border-bottom:1px solid var(--rule-2)}
+  .dx-tag{
+    display:inline-block;font-size:11px;line-height:1;padding:3px 6px;border-radius:2px;
+    margin-right:6px;vertical-align:1px;
+  }
+  .dx-tag.bad{background:var(--red-bg);color:var(--red)}
+  .dx-tag.ok{background:var(--green-bg);color:var(--green)}
+  .dx-note{margin-top:6px;color:var(--ink-2)}
+
   /* ---------- 主观题提纲 ---------- */
   .ol-head{padding:6px 0 18px;border-bottom:1px solid var(--rule)}
   .ol-title{margin:0 0 8px;font-size:34px;line-height:1.2;font-weight:600}
@@ -913,6 +936,16 @@ D. 选项
     </div>
     <nav class="ol-nav" id="olNav" aria-label="章节导航"></nav>
     <div class="ol-body" id="olBody"></div>
+  </section>
+
+  <!-- ================= 考试详情 ================= -->
+  <section id="viewExamDetail" hidden>
+    <div class="dx-head">
+      <button class="link dx-back" id="dxBack" type="button">← 返回首页</button>
+      <h1 class="dx-title">考试详情</h1>
+      <p class="dx-meta" id="dxMeta"></p>
+    </div>
+    <div id="dxBody"></div>
   </section>
 
   <!-- ================= 主观题 · 首页 ================= -->
@@ -1684,7 +1717,7 @@ function leaveBlocker(next){
 }
 
 function hideAllViews(){
-  ['viewHome','viewPractice','viewExam','viewBanks','viewOutline','viewSubjHome','viewSubjPractice','viewSubjExam','viewSubjFav']
+  ['viewHome','viewPractice','viewExam','viewBanks','viewOutline','viewExamDetail','viewSubjHome','viewSubjPractice','viewSubjExam','viewSubjFav']
     .forEach(id => { const n = els(id); if(n) n.hidden = true; });
 }
 
@@ -1700,6 +1733,7 @@ function performView(next){
   els('viewExam').hidden = next !== 'exam';
   els('viewBanks').hidden = next !== 'banks';
   els('viewOutline').hidden = next !== 'outline';
+  els('viewExamDetail').hidden = next !== 'examDetail';
   document.querySelectorAll('#navObj .navlink').forEach(b => {
     b.classList.toggle('is-on', b.dataset.view === next);
   });
@@ -1720,6 +1754,7 @@ function renderView(){
   else if(view === 'practice') renderPractice();
   else if(view === 'exam') renderExamView();
   else if(view === 'outline') renderOutline();
+  else if(view === 'examDetail') renderExamDetail();
   else { renderBanks(); renderSaveMeta(); }
 }
 
@@ -1776,6 +1811,66 @@ function renderOutline(){
     });
     box.appendChild(sec);
   });
+}
+
+/* ============================================================
+   考试详情（近五次成绩可查看错题）
+   ============================================================ */
+let examDetail = null;
+
+function openExamDetail(ts){
+  const h = store.history.find(x => x && x.ts === ts);
+  if(!h) return;
+  examDetail = h;
+  setView('examDetail');
+}
+
+function renderExamDetail(){
+  const h = examDetail;
+  if(!h){ setView('home'); return; }
+  const d = new Date(h.ts);
+  const pad = n => String(n).padStart(2, '0');
+  els('dxMeta').textContent =
+    (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) +
+    ' · ' + h.score + ' 分 · 答对 ' + (h.right != null ? h.right : '—') + '/' + (h.total || 20) +
+    ' · 用时 ' + fmtClock(h.used || 0);
+
+  const box = els('dxBody');
+  box.textContent = '';
+  const wrongs = Array.isArray(h.wrong) ? h.wrong : null;
+
+  if(!wrongs){
+    box.appendChild(el('p', 'dx-empty', '这次考试出现在功能上线之前，没有保存错题明细。下次考完就能在这里逐题看了。'));
+    return;
+  }
+  if(!wrongs.length){
+    box.appendChild(el('p', 'dx-empty', '这次全对，没有错题。'));
+    return;
+  }
+
+  box.appendChild(el('p', 'dx-n', '错题 ' + wrongs.length + ' 题'));
+  const ul = el('ul', 'dx-list');
+  wrongs.forEach((w, i) => {
+    const item = byKey.get(w.k);
+    const li = el('li', 'dx-item');
+    li.appendChild(el('p', 'rv-q', (i + 1) + '. ' + (item ? item.q : '（这道题已从题库里移除）')));
+    if(item){
+      const opts = item.o || [];
+      const pick = (w.g >= 0 && opts[w.g] != null) ? opts[w.g] : '未作答';
+      const right = opts[item.a] != null ? opts[item.a] : '—';
+      const p1 = el('p', 'rv-a');
+      p1.appendChild(el('span', 'dx-tag bad', '你的答案'));
+      p1.appendChild(document.createTextNode(pick));
+      li.appendChild(p1);
+      const p2 = el('p', 'rv-a');
+      p2.appendChild(el('span', 'dx-tag ok', '正确答案'));
+      p2.appendChild(document.createTextNode(right));
+      li.appendChild(p2);
+      if(item.n) li.appendChild(el('p', 'rv-a dx-note', item.n));
+    }
+    ul.appendChild(li);
+  });
+  box.appendChild(ul);
 }
 
 /* 旧站（xigaishuati）：只留客观题 + 提纲入口，去掉模块切换和 lzl */
@@ -2375,6 +2470,10 @@ function renderHome(){
         body.appendChild(l2);
       }
       li.appendChild(body);
+      const more = el('button', 'rc-more', '查看详情');
+      more.type = 'button';
+      more.addEventListener('click', () => openExamDetail(h.ts));
+      li.appendChild(more);
       rcList.appendChild(li);
     });
   }
@@ -3141,6 +3240,7 @@ function submitExam(force){
 
   let correct = 0;
   const byTopic = {};
+  const wrongDetail = [];
   exam.keys.forEach(k => {
     const item = byKey.get(k);
     if(!item) return;
@@ -3152,14 +3252,15 @@ function submitExam(force){
       byTopic[t].right += 1;
       const at = store.wrong.indexOf(k);
       if(at !== -1) store.wrong.splice(at, 1);
-    }else if(store.wrong.indexOf(k) === -1){
-      store.wrong.push(k);
+    }else{
+      if(store.wrong.indexOf(k) === -1) store.wrong.push(k);
+      wrongDetail.push({ k: k, g: exam.answers[k] === undefined ? -1 : exam.answers[k] });
     }
   });
 
   const score = Math.round(correct / exam.keys.length * 100);
   const used = (exam.limit || exam.left) - exam.left;
-  store.history.unshift({ ts: Date.now(), score: score, total: exam.keys.length, used: used, right: correct, byTopic: byTopic });
+  store.history.unshift({ ts: Date.now(), score: score, total: exam.keys.length, used: used, right: correct, byTopic: byTopic, wrong: wrongDetail });
   store.history = store.history.slice(0, 20);
   saveStore();
 
@@ -3238,6 +3339,7 @@ function restartPractice(){
   topicFilter = '全部';
   pstate.sig = '';
   pstate.i = 0;
+  pstate.picked = {};        /* 所有题回到"没选过"的状态 */
   noteOpen = false;
   saveStore();
   if(!POOL.length){ setView('banks'); return; }
@@ -3245,6 +3347,7 @@ function restartPractice(){
 }
 
 els('navOutline').addEventListener('click', () => setView('outline'));
+els('dxBack').addEventListener('click', () => setView('home'));
 
 els('brand').addEventListener('click', () => {
   if(IS_LEGACY){ setView('outline'); return; }
