@@ -520,6 +520,20 @@
     font-size:24px;line-height:1.4;font-weight:600}
   .ol-chapter .ol-h2{margin:26px 0 10px;font-size:17px;font-weight:600;color:var(--red)}
   .ol-chapter .ol-h3{margin:18px 0 8px;font-size:15px;font-weight:600}
+  .ol-chapter .ol-h3.is-key{
+    display:inline-block;color:var(--ink);
+    text-decoration-line:underline;
+    text-decoration-style:double;
+    text-decoration-color:var(--red);
+    text-decoration-thickness:3px;
+    text-underline-offset:5px;
+  }
+  .ol-key-note{margin:10px 0 0;font-size:12.5px;color:var(--ink-2)}
+  .ol-key-sample{
+    display:inline-block;margin-right:6px;color:var(--ink);
+    text-decoration-line:underline;text-decoration-style:double;
+    text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:3px;
+  }
   .ol-chapter p{margin:0 0 11px;font-size:15px;line-height:1.9;color:var(--ink)}
   .ol-chapter ul{margin:0 0 15px;padding-left:1.15em}
   .ol-chapter li{margin:0 0 7px;font-size:15px;line-height:1.85;color:var(--ink)}
@@ -933,6 +947,7 @@ D. 选项
     <div class="ol-head">
       <h1 class="ol-title">主观题提纲</h1>
       <p class="ol-sub" id="olSub">《习近平新时代中国特色社会主义思想概论》知识点精读</p>
+      <p class="ol-key-note"><span class="ol-key-sample">重点</span>红色双下划线标出的是要重点背的节</p>
     </div>
     <nav class="ol-nav" id="olNav" aria-label="章节导航"></nav>
     <div class="ol-body" id="olBody"></div>
@@ -1767,6 +1782,38 @@ function chipName(h){
   return head.length > 9 ? head.slice(0, 8) + '…' : head;
 }
 
+/* 重点章节：按「章」配置要标重点的节 */
+const KEY_MARKS = {
+  '导论':   { idx: [0, 1] },          /* 一、二 两个小点 */
+  '第一章': { secs: [1, 2] },
+  '第三章': { secs: [1, 2] },
+  '第六章': { secs: [1] },
+  '第十章': { secs: [1] },
+  '第十一章': { secs: [1] },
+  '第十二章': { secs: [1, 2] },
+  '第十三章': { secs: [2] },
+  '第十六章': { secs: [1, 2] }
+};
+
+const CN_NUM = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+
+function chapterKey(h){
+  return String(h).split(/[\u3000\s]/)[0];
+}
+
+function isKeyH3(marks, text, ordinal){
+  if(!marks) return false;
+  if(marks.idx && marks.idx.indexOf(ordinal) >= 0) return true;
+  if(marks.secs){
+    const m = /^第([一二三四五六七八九十]+)节/.exec(text);
+    if(m){
+      const n = CN_NUM[m[1]] || 0;
+      if(marks.secs.indexOf(n) >= 0) return true;
+    }
+  }
+  return false;
+}
+
 function renderOutline(){
   const nav = els('olNav'), box = els('olBody');
   if(box.dataset.done) return;
@@ -1789,6 +1836,8 @@ function renderOutline(){
     sec.id = 'olCh' + i;
     sec.appendChild(el('h2', 'ol-cht', ch.h));
     let list = null;
+    const marks = KEY_MARKS[chapterKey(ch.h)] || null;
+    let h3n = 0;
     ch.b.forEach(bl => {
       if(bl.t === 'li'){
         if(!list){ list = el('ul'); sec.appendChild(list); }
@@ -1797,7 +1846,12 @@ function renderOutline(){
       }
       list = null;
       if(bl.t === 'h2') sec.appendChild(el('div', 'ol-h2', bl.x));
-      else if(bl.t === 'h3') sec.appendChild(el('div', 'ol-h3', bl.x));
+      else if(bl.t === 'h3'){
+        const d = el('div', 'ol-h3', bl.x);
+        if(isKeyH3(marks, bl.x, h3n)) d.classList.add('is-key');
+        h3n += 1;
+        sec.appendChild(d);
+      }
       else if(bl.t === 'p') sec.appendChild(el('p', null, bl.x));
       else if(bl.t === 'table'){
         const tb = el('table');
