@@ -1810,6 +1810,13 @@ function hideAllViews(){
     .forEach(id => { const n = els(id); if(n) n.hidden = true; });
 }
 
+function syncModeSwitch(){
+  const ms = document.querySelector('.modeswitch');
+  if(!ms || IS_LEGACY) return;
+  const onHome = (mod === 'subj') ? (subjView === 'home') : (view === 'home');
+  ms.hidden = !onHome;
+}
+
 function performView(next){
   if(view === 'exam' && exam && !exam.done && next !== 'exam'){
     if(exam.timerId){ clearInterval(exam.timerId); exam.timerId = null; }
@@ -1830,6 +1837,7 @@ function performView(next){
   });
   if(typeof syncSheetMode === 'function') syncSheetMode();
   renderView();
+  syncModeSwitch();
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
@@ -2531,6 +2539,7 @@ function setSubjView(name){
   else if(name === 'practice') renderSubjPractice();
   else if(name === 'exam') renderSubjExamView();
   else renderFav();
+  syncModeSwitch();
   window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
