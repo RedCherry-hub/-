@@ -645,7 +645,7 @@
     <button class="navlink" data-view="practice" type="button">练习</button>
     <button class="navlink" data-view="exam" type="button">模拟考试</button>
     <button class="navlink" data-view="banks" type="button">题库</button>
-    <button class="navlink" id="navOutline" type="button" hidden>查看主观题提纲</button>
+    <button class="navlink" id="navOutline" type="button">查看主观题提纲</button>
   </nav>
   <nav class="nav" id="navSubj" hidden>
     <button class="navlink is-on" data-subj="home" type="button">首页</button>
@@ -1788,10 +1788,14 @@ function applyLegacy(){
   if(ms) ms.hidden = true;
   const qm = els('quoteMode');
   if(qm) qm.hidden = true;
-  const nb = els('navOutline');
-  if(nb) nb.hidden = false;
+  const navObj = els('navObj');
+  if(navObj) navObj.hidden = true;          /* 首页 / 练习 / 模拟考试 / 题库 全部不要 */
+  const navSubj = els('navSubj');
+  if(navSubj) navSubj.hidden = true;
+  updateBrandMeta();
   const main = document.querySelector('.page');
   if(main) main.classList.add('is-legacy');
+  setView('outline');                        /* 直接进提纲，没有别的入口 */
 }
 
 /* ============================================================
@@ -3212,6 +3216,10 @@ function quitExam(){
 }
 
 function updateBrandMeta(){
+  if(IS_LEGACY){
+    els('brandMeta').textContent = '主观题提纲 · ' + OUTLINE.chapters.length + ' 章 · 全册知识点';
+    return;
+  }
   const banks = allBanks();
   els('brandMeta').textContent = banks.length + ' 个题库 · ' + POOL.length + ' 题在练';
 }
@@ -3239,6 +3247,7 @@ function restartPractice(){
 els('navOutline').addEventListener('click', () => setView('outline'));
 
 els('brand').addEventListener('click', () => {
+  if(IS_LEGACY){ setView('outline'); return; }
   if(mod === 'subj') setSubjView('home');
   else setView('home');
 });
