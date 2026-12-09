@@ -814,17 +814,7 @@
       <p class="bank-tip">题库、错题本和成绩都存在这台浏览器的本地存储里。换浏览器、清缓存或换电脑就没了 —— 导入过题库的话，记得用「导出备份」存一份 JSON。</p>
     </div>
 
-    <!-- 存档：整站进度导出 / 导入 -->
-    <div class="card save-card">
-      <div class="sec-h"><h2>存档</h2><span class="meta">换域名、换浏览器时用</span></div>
-      <p class="imp-note">把练习记录、错题本、成绩、收藏和「已掌握」打包成一个 JSON 文件；在新地址导入就能接着用。</p>
-      <div class="imp-actions">
-        <button class="ghost" id="expSave" type="button">导出存档</button>
-        <button class="ghost" id="impSaveBtn" type="button">导入存档</button>
-        <input type="file" id="impSaveFile" accept=".json,application/json" hidden>
-      </div>
-      <p class="bank-tip" id="saveMeta">—</p>
-    </div>
+
 
     <div class="banks-r card">
       <div class="sec-h"><h2>导入题库</h2></div>
@@ -865,6 +855,17 @@ D. 选项
 
 2. 下一题 …</pre>
       </details>
+    </div>
+    <!-- 存档：整站进度导出 / 导入 -->
+    <div class="card save-card">
+      <div class="sec-h"><h2>存档</h2><span class="meta">换域名、换浏览器时用</span></div>
+      <p class="imp-note">把练习记录、错题本、成绩、收藏和「已掌握」打包成一个 JSON 文件；在新地址导入就能接着用。</p>
+      <div class="imp-actions">
+        <button class="ghost" id="expSave" type="button">导出存档</button>
+        <button class="ghost" id="impSaveBtn" type="button">导入存档</button>
+        <input type="file" id="impSaveFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="bank-tip" id="saveMeta">—</p>
     </div>
   </section>
 
