@@ -440,6 +440,7 @@
 
   /* ---------- 主观题 ---------- */
   /* 主观题：题目在上，答题卡在下，中间留半屏空白当草稿 */
+  .save-card{grid-column:1 / -1;margin-top:18px}
   .subj-page{display:block}
   .subj-landing{max-width:720px;padding-top:6px}
   .subj-big{margin:6px 0 0;font-size:40px;line-height:1.2;font-weight:600}
@@ -811,6 +812,18 @@
         <span class="meta">练习和模考只从勾选的题库里出题</span>
       </div>
       <p class="bank-tip">题库、错题本和成绩都存在这台浏览器的本地存储里。换浏览器、清缓存或换电脑就没了 —— 导入过题库的话，记得用「导出备份」存一份 JSON。</p>
+    </div>
+
+    <!-- 存档：整站进度导出 / 导入 -->
+    <div class="card save-card">
+      <div class="sec-h"><h2>存档</h2><span class="meta">换域名、换浏览器时用</span></div>
+      <p class="imp-note">把练习记录、错题本、成绩、收藏和「已掌握」打包成一个 JSON 文件；在新地址导入就能接着用。</p>
+      <div class="imp-actions">
+        <button class="ghost" id="expSave" type="button">导出存档</button>
+        <button class="ghost" id="impSaveBtn" type="button">导入存档</button>
+        <input type="file" id="impSaveFile" accept=".json,application/json" hidden>
+      </div>
+      <p class="bank-tip" id="saveMeta">—</p>
     </div>
 
     <div class="banks-r card">
@@ -1652,7 +1665,131 @@ function renderView(){
   if(view === 'home') renderHome();
   else if(view === 'practice') renderPractice();
   else if(view === 'exam') renderExamView();
-  else renderBanks();
+  else { renderBanks(); renderSaveMeta(); }
+}
+
+
+/* ============================================================
+   存档：整站进度导出 / 导入
+   ============================================================ */
+const SAVE_APP = 'xigai-quiz';
+
+function saveSummary(){
+  const days = new Set((store.history || []).map(h => h && h.d)).size;
+  const wrong = (store.wrong || []).length;
+  const tally = Object.keys(store.tally || {}).length;
+  const done = (store.subjDone || []).length;
+  const fav = (store.subjFav || []).length;
+  return '已答 ' + tally + ' 题 · 错题 ' + wrong + ' · 模考 ' + (store.history || []).length + ' 次'
+    + ' · 已掌握 ' + done + ' · 收藏 ' + fav;
+}
+
+function exportSave(){
+  const payload = {
+    app: SAVE_APP,
+    v: 3,
+    exportedAt: new Date().toISOString(),
+    summary: saveSummary(),
+    store: store
+  };
+  const text = JSON.stringify(payload, null, 1);
+  const d = new Date();
+  const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '习概刷题-存档-' + stamp + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  showToast('存档已导出');
+}
+
+/* 把导入的数据合并进当前 store（保持 store.practice 的对象引用不变） */
+function applySave(raw){
+  if(typeof raw === 'string') raw = JSON.parse(raw);
+  const data = raw && raw.store ? raw.store : raw;
+  if(!data || typeof data !== 'object') throw new Error('不是有效的存档文件');
+  if(!Array.isArray(data.wrong) || !Array.isArray(data.history)) throw new Error('存档里缺少错题/成绩数据');
+
+  const base = blankStore();
+  const s = Object.assign(base, data);
+  s.v = 3;
+  s.banks = Array.isArray(s.banks) ? s.banks : [];
+  s.wrong = Array.isArray(s.wrong) ? s.wrong : [];
+  s.history = Array.isArray(s.history) ? s.history : [];
+  s.selected = Array.isArray(s.selected) && s.selected.length ? s.selected : [DEFAULT_BANK_ID];
+  if(!s.practice || typeof s.practice !== 'object') s.practice = blankStore().practice;
+  if(!s.practice.picked || typeof s.practice.picked !== 'object') s.practice.picked = {};
+  if(!Array.isArray(s.practice.order)) s.practice.order = [];
+  if(typeof s.practice.i !== 'number') s.practice.i = 0;
+  if(typeof s.practice.shuffled !== 'boolean') s.practice.shuffled = false;
+  if(!s.tally || typeof s.tally !== 'object') s.tally = {};
+  if(!s.daily || typeof s.daily !== 'object' || !Array.isArray(s.daily.keys)) s.daily = { d: '', keys: [] };
+  if(!s.examCfg || typeof s.examCfg !== 'object') s.examCfg = { n: DEFAULT_EXAM.n, min: DEFAULT_EXAM.min };
+  if(!Array.isArray(s.subjFav)) s.subjFav = [];
+  if(!Array.isArray(s.subjDone)) s.subjDone = [];
+  if(!Number.isInteger(s.subjPos)) s.subjPos = 0;
+
+  store.wrong = s.wrong;
+  store.history = s.history;
+  store.examDate = s.examDate || '';
+  store.banks = s.banks;
+  store.selected = s.selected;
+  store.tally = s.tally;
+  store.daily = s.daily;
+  store.examCfg = s.examCfg;
+  store.subjFav = s.subjFav;
+  store.subjDone = s.subjDone;
+  store.subjPos = s.subjPos;
+  Object.assign(store.practice, s.practice);   /* pstate 指向同一对象 */
+  saveStore();
+}
+
+function importSaveFile(file){
+  if(!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    let data;
+    try { data = JSON.parse(String(fr.result)); }
+    catch(e){ showToast('这个文件不是 JSON，读不了', true); return; }
+    const hasData = (store.wrong.length || store.history.length || Object.keys(store.tally).length
+                     || store.subjFav.length || store.subjDone.length);
+    const go = () => {
+      try {
+        applySave(data);
+      }catch(e){
+        showToast('导入失败：' + e.message, true);
+        return;
+      }
+      rebuild();
+      pstate.sig = '';
+      renderBanks();
+      updateBrandMeta();
+      renderSaveMeta();
+      showToast('存档已导入');
+    };
+    if(hasData){
+      askConfirm({
+        title: '用存档覆盖当前进度？',
+        body: '这台浏览器里现在的记录（' + saveSummary() + '）会被存档里的内容替换，不能撤销。',
+        ok: '覆盖',
+        cancel: '取消',
+        danger: true
+      }).then(ok => { if(ok) go(); });
+    }else{
+      go();
+    }
+  };
+  fr.onerror = () => showToast('文件读取失败', true);
+  fr.readAsText(file);
+}
+
+function renderSaveMeta(){
+  const el = els('saveMeta');
+  if(el) el.textContent = saveSummary();
 }
 
 /* ============================================================
@@ -3019,6 +3156,14 @@ els('seQuit').addEventListener('click', () => {
 els('seAgain').addEventListener('click', () => { se = null; startSubjExam(); });
 els('seBack').addEventListener('click', () => { se = null; setSubjView('practice'); });
 els('quoteNext').addEventListener('click', nextQuote);
+els('expSave').addEventListener('click', exportSave);
+els('impSaveBtn').addEventListener('click', () => els('impSaveFile').click());
+els('impSaveFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  importSaveFile(f);
+  e.target.value = '';
+});
+
 els('quoteMode').addEventListener('click', () => {
   quoteMode = quoteMode === 'lzl' ? 'normal' : 'lzl';
   quoteIdx = -1;
