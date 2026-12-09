@@ -476,6 +476,55 @@
   .subj-review .rv-t{margin:0 0 8px;font-size:17px;line-height:1.6;font-weight:600}
   .subj-review .rv-a{margin:0;font-size:14px;line-height:1.9;color:var(--ink-2)}
 
+  /* ---------- 真题卷 ---------- */
+  .pp-head{padding:6px 0 18px;border-bottom:1px solid var(--rule)}
+  .pp-title{margin:0 0 8px;font-size:34px;line-height:1.2;font-weight:600}
+  .pp-sub{margin:0;font-size:13.5px;color:var(--ink-2)}
+  .pp-list{margin:16px 0 0;padding:0;list-style:none}
+  .pp-item{padding:18px 0;border-bottom:1px solid var(--rule-2)}
+  .pp-item:first-child{padding-top:4px}
+  .pp-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .pp-code{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+  .pp-note{font-size:12px;color:var(--red);border:1px solid var(--red-bg);background:var(--red-bg);padding:2px 6px;border-radius:2px}
+  .pp-cnt{font-size:12.5px;color:var(--ink-2)}
+  .pp-best{margin:6px 0 10px;font-size:12.5px;color:var(--ink-2)}
+  .pp-best.is-hi{color:var(--green)}
+  .pr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--rule)}
+  .pr-meta{font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+  .pr-tag{display:inline-block;font-size:11px;line-height:1;padding:3px 6px;border-radius:2px;background:var(--red-bg);color:var(--red);margin-right:8px;vertical-align:2px}
+  .pr-q{margin:22px 0 18px;font-size:19px;line-height:1.7;font-weight:500}
+  .pr-opts{display:grid;gap:10px}
+  .pr-opt{
+    display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;
+    padding:14px 16px;border:1px solid var(--rule);border-radius:2px;
+    background:transparent;color:var(--ink);font:inherit;font-size:15px;line-height:1.65;cursor:pointer;
+  }
+  .pr-opt:hover{border-color:var(--ink-2)}
+  .pr-opt.is-on{border-color:var(--ink);background:var(--card)}
+  .pr-opt.is-ok{border-color:var(--green);background:var(--green-bg)}
+  .pr-opt.is-bad{border-color:var(--red);background:var(--red-bg)}
+  .pr-key{flex:0 0 20px;font-weight:600;color:var(--ink-2)}
+  .pr-nav{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+  .pr-dots{margin-top:26px}
+  .pr-ans{
+    margin-top:16px;padding:16px 18px;background:var(--card);
+    border-left:3px solid var(--red);font-size:14.5px;line-height:1.9;white-space:pre-wrap;
+  }
+  .pr-note{margin:10px 0 0;font-size:13.5px;line-height:1.8;color:var(--ink-2)}
+  .pr-mat{margin:20px 0 0;padding:14px 16px;background:var(--card);border:1px solid var(--rule-2);font-size:13.5px;line-height:1.9;color:var(--ink-2)}
+  .pr-essay{margin:10px 0 0;padding:12px 0;border-top:1px solid var(--rule-2)}
+  .pr-essay > summary{cursor:pointer;font-size:14.5px;line-height:1.7}
+  .pr-res{margin:22px 0 0}
+  .pr-res .big{font-size:38px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+  .pr-res .sm{margin-top:6px;font-size:13px;color:var(--ink-2)}
+  .pr-wrong{margin:24px 0 0;padding:0;list-style:none}
+  .pr-wrong li{padding:14px 0;border-top:1px solid var(--rule-2)}
+  @media (max-width:760px){
+    .pp-title{font-size:26px}
+    .pr-q{font-size:17px}
+    .pr-opt{font-size:14.5px;padding:12px 14px}
+  }
+
   /* ---------- 考试详情 ---------- */
   .rc-more{
     flex:0 0 auto;align-self:center;margin-left:10px;appearance:none;
@@ -679,10 +728,10 @@
   </button>
   <nav class="nav" id="navObj">
     <button class="navlink is-on" data-view="home" type="button">首页</button>
-    <button class="navlink" data-view="practice" type="button">练习</button>
+    <button class="navlink" data-view="papers" type="button">真题卷</button>
     <button class="navlink" data-view="exam" type="button">模拟考试</button>
     <button class="navlink" data-view="banks" type="button">题库</button>
-    <button class="navlink" id="navOutline" type="button">查看主观题提纲</button>
+    <button class="navlink" id="navOutline" type="button">提纲</button>
   </nav>
   <nav class="nav" id="navSubj" hidden>
     <button class="navlink is-on" data-subj="home" type="button">首页</button>
@@ -951,6 +1000,30 @@ D. 选项
     </div>
     <nav class="ol-nav" id="olNav" aria-label="章节导航"></nav>
     <div class="ol-body" id="olBody"></div>
+  </section>
+
+  <!-- ================= 真题卷 · 列表 ================= -->
+  <section id="viewPapers" hidden>
+    <div class="pp-head">
+      <h1 class="pp-title">真题卷</h1>
+      <p class="pp-sub" id="ppSub">历年真题 · 选择题和判断题自动判分，论述题自己对照答案</p>
+    </div>
+    <ul class="pp-list" id="ppList"></ul>
+  </section>
+
+  <!-- ================= 真题卷 · 作答 ================= -->
+  <section id="viewPaperRun" hidden>
+    <div class="pr-head">
+      <button class="link" id="prBack" type="button">← 退出本卷</button>
+      <span class="pr-meta" id="prMeta"></span>
+    </div>
+    <div id="prBody"></div>
+    <div class="pr-nav" id="prNav">
+      <button class="ghost" id="prPrev" type="button">上一题</button>
+      <button class="ghost" id="prNext" type="button">下一题</button>
+      <button class="btn" id="prSubmit" type="button">交卷</button>
+    </div>
+    <div class="dots pr-dots" id="prDots"></div>
   </section>
 
   <!-- ================= 考试详情 ================= -->
@@ -1383,6 +1456,7 @@ function loadStore(){
   if(!Array.isArray(s.subjFav)) s.subjFav = [];
   if(!Array.isArray(s.subjDone)) s.subjDone = [];
   if(!Number.isInteger(s.subjPos)) s.subjPos = 0;
+  if(!s.paperBest || typeof s.paperBest !== 'object') s.paperBest = {};
   return s;
 }
 
@@ -1732,7 +1806,7 @@ function leaveBlocker(next){
 }
 
 function hideAllViews(){
-  ['viewHome','viewPractice','viewExam','viewBanks','viewOutline','viewExamDetail','viewSubjHome','viewSubjPractice','viewSubjExam','viewSubjFav']
+  ['viewHome','viewPractice','viewExam','viewBanks','viewOutline','viewExamDetail','viewPapers','viewPaperRun','viewSubjHome','viewSubjPractice','viewSubjExam','viewSubjFav']
     .forEach(id => { const n = els(id); if(n) n.hidden = true; });
 }
 
@@ -1749,6 +1823,8 @@ function performView(next){
   els('viewBanks').hidden = next !== 'banks';
   els('viewOutline').hidden = next !== 'outline';
   els('viewExamDetail').hidden = next !== 'examDetail';
+  els('viewPapers').hidden = next !== 'papers';
+  els('viewPaperRun').hidden = next !== 'paperRun';
   document.querySelectorAll('#navObj .navlink').forEach(b => {
     b.classList.toggle('is-on', b.dataset.view === next);
   });
@@ -1770,6 +1846,8 @@ function renderView(){
   else if(view === 'exam') renderExamView();
   else if(view === 'outline') renderOutline();
   else if(view === 'examDetail') renderExamDetail();
+  else if(view === 'papers') renderPapers();
+  else if(view === 'paperRun') renderPaperRun();
   else { renderBanks(); renderSaveMeta(); }
 }
 
@@ -1864,6 +1942,259 @@ function renderOutline(){
       }
     });
     box.appendChild(sec);
+  });
+}
+
+/* ============================================================
+   真题卷
+   ============================================================ */
+const PAPERS = [{"code":"2025.06","choice":[{"q":"下列不属于六个必须坚持的是","opts":["坚持斗争","必须坚持人民至上","必须坚持守正创新","必须坚持系统观念"],"ai":0,"note":"六个必须坚持包括必须坚持人民至上、必须坚持自信自立、必须坚持守正创新、必须坚持问题导向、必须坚持系统观念、必须坚持胸怀天下"},{"q":"四个自信包括道路自信、理论自信、____和文化自信","opts":["历史自信","组织自信","制度自信","科技自信"],"ai":2,"note":""},{"q":"中国特色社会主义最本质的特征/优势是","opts":["人民当家作主","共同富裕","依法治国","党的领导"],"ai":3,"note":""},{"q":"党的____在人民","opts":["旗帜、方向、道路","根基、血脉、力量","初心、使命、担当","组织、纪律、作风"],"ai":1,"note":""},{"q":"全面深化改革开放遵循的正确方法路线是，____和摸着石头过河相结合","opts":["顶层设计","试点探索","统筹兼顾","底线思维"],"ai":0,"note":""},{"q":"中国梦的基本内涵是国家富强、民族振兴和什么呢","opts":["社会和谐","世界大同","共同富裕","人民幸福"],"ai":3,"note":""},{"q":"马克思主义中国化时代化的魂和根是？","opts":["马克思主义是根脉，中华优秀传统文化是魂脉","马克思主义是“魂脉”，中华优秀传统文化是“根脉”","实事求是是魂脉，群众路线是根脉","中华优秀传统文化是魂脉，革命文化是根脉"],"ai":1,"note":""},{"q":"____是当代中国发展生产力的关键一招","opts":["科技创新","乡村振兴","改革开放","人才强国"],"ai":2,"note":""},{"q":"要弘扬____为源头的中国共产党人精神谱系","opts":["伟大建党精神","井冈山精神","长征精神","延安精神"],"ai":0,"note":""},{"q":"党的十八大以来，以习近平同志为核心的党中央贯彻执行八项规定，党的自我建设要以什么为主线/统领","opts":["思想建设","制度建设","作风建设","政治建设"],"ai":2,"note":""}],"judge":[{"q":"时代是出卷人，人民是答卷人，我们是阅卷人","a":"错","note":"时代是出卷人，我们是答卷人，人民是阅卷人"},{"q":"经济双循环是指加快构建以国内大循环为主体、国内国际双循环相互促进的新发展格局","a":"对","note":""},{"q":"意识形态工作是为国家立心、为民族立魂的工作","a":"对","note":""},{"q":"坚持党的领导、统一战线和依法治国有机统一","a":"错","note":"坚持党的领导、人民当家作主和依法治国有机统一"},{"q":"构建人类命运共同体应遵循富强民主文明和谐的共同价值","a":"错","note":"以践行全人类共同价值为普遍遵循"}],"essay":[{"q":"如何理解人民对美好生活的向往就是党的奋斗目标","a":"①坚持人民至上，必须始终把人民放在心中最高的位置，想人民之所想，行人民之所嘱。必须把人民对美好生活的向往作为党的奋斗目标，团结带领人民共同创造美好的未来。为人民谋幸福是党始终坚守的初心，让人民过上好日子是党一贯的追求。\n②人民对美好生活的向往就是党的奋斗目标，这体现了我国社会主要矛盾转化对党和国家工作的新要求。进入新时代，我国社会主要矛盾发生了转化，人民的美好生活需要呈现出多样化、多层次、多方面的特点，我们党坚持以人民为中心的价值追求始终如一。必须牢牢把握我国社会主要矛盾的新变化，顺应人民对高品质生活的新期待，在高质量发展中努力为人民创造更美好、更幸福的生活。","type":"论述题"},{"q":"结合材料分析，如何加快建设人才强国","a":"（1）培养造就大批德才兼备的高素质人才\n①走好人才自主培养之路。\n②加快建设世界重要人才中心和创新高地。\n（2）把各方面优秀人才集聚到党和国家事业中来\n①坚持党对人才工作的全面领导是做好人才工作的根本保证。\n②坚持深化人才发展体制机制改革是做好人才工作的重要保障。\n③坚持营造识才爱才敬才用才的环境是做好人才工作的社会条件。","type":"材料题","material":"党面向世界需求、人民需求和经济发展需求，以两步走的目标打好人才基础。"}]},{"code":"2025.01.09","choice":[],"judge":[],"essay":[{"q":"请简述两个结合","a":"把马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合。\n其一，毛泽东第一次系统阐述马克思主义基本原理同中国具体实际相结合的一系列重大问题，并提出要使马克思主义具有民族形式。\n其二，习近平强调坚持“第一个结合”的基础上，明确提出把马克思主义基本原理同中华优秀传统文化相结合的重大命题，这是又一次思想解放。","type":"简答题"},{"q":"请简述新中国成立后的两个奇迹","a":"经济快速发展和社会长期稳定","type":"简答题"},{"q":"请简述中国式现代化五个方面的中国特色","a":"①中国式现代化是人口规模巨大的现代化。人口规模不同，现代化的任务就不同，其艰巨性和复杂性就不同，发展途径和推进方式也必然有自己的特点。\n②中国式现代化是全体人民共同富裕的现代化。以人民为中心，这是中国式现代化区别于西方现代化的显著标志。共同富裕是中国特色社会主义的本质要求，必须把实现人民对美好生活的向往作为出发点和落脚点，在推动高质量发展的同时，解决好各类差距，着力维护和促进社会公平正义，坚决防止两极分化。\n③中国式现代化是物质文明和精神文明相协调的现代化。物质贫困不是社会主义，精神贫乏也不是社会主义。物质富足、精神富有是社会主义现代化的根本要求。中国式现代化既要物质财富极大丰富，也要精神财富极大丰富、在思想文化上自信自强。\n④中国式现代化是人与自然和谐共生的现代化。坚持绿色发展，统筹推进经济社会发展和生态环境保护，确保可持续发展。\n⑤中国式现代化是走和平发展道路的现代化。坚持独立自主、自力更生，依靠全体人民的辛勤劳动和创新创造发展壮大自己。必须始终高举和平、发展、合作、共赢旗帜，奉行互利共赢的开放战略，为发展中国家提供支持和帮助，以中国新发展为世界提供新机遇。","type":"简答题"},{"q":"请论述为什么中国共产党的领导是中国特色社会主义制度最大的优势","a":"①中国共产党以马克思主义作为行动指南，在实践中不断推进马克思主义中国化时代化，为坚持和完善中国特色社会主义制度提供强大理论优势。\n②中国共产党的自身优势是中国特色社会主义制度优势的主要来源。中国共产党是中国工人阶级的先锋队，同时是中国人民和中华民族的先锋队，集中了全民族先进分子，具有广泛坚实的阶级基础、群众基础和社会基础，是中国特色社会主义事业的领导核心。\n③中国共产党能够集中全党全国力量、凝聚全民族共同意志，在各项事业中发挥总揽全局、协调各方的作用，确保中国特色社会主义制度的显著优势充分彰显。","type":"论述题"},{"q":"请论述为什么人民生活幸福是国之大者","a":"全面建设社会主义现代化国家，出发点和落脚点是让人民生活越过越好。习近平指出，以人民为中心是我们党的根本执政理念，让人民生活幸福是“国之大者”。治国有常，利民为本。民生是老百姓最关心的问题，事关人民的生存生活生计，事关民心所向、民情所系、民意所指，决定党的事业成败和国家命运兴衰。\n①增进民生福祉是坚持立党为公、执政为民的本质要求。中国共产党是人民的党，任何时候都把群众利益放在第一位。\n②增进民生福祉是社会主义生产的根本目的。适应人民群众需求变化，努力办好各项民生事业，让老百姓的日子越过越好，是社会主义生产的根本目的。只有让人民共享发展成果，才能不断提高人民素质，促进人的全面发展。\n③增进民生福祉是全面建设社会主义现代化国家的应有之义。中国式现代化是造福人民的现代化，要把不断增进民生福祉放在更加突出的位置。必须始终坚持把实现人民对美好生活的向往作为现代化建设的出发点和落脚点，不断增进民生福祉，使人民生活更幸福美好。","type":"论述题"},{"q":"结合材料分析，中国特色社会主义进入新时代是我国新的历史方位","a":"新时代是我国发展新的历史方位，标志着中国特色社会主义事业进入了新的发展阶段。中国特色社会主义进入新时代，是长期以来特别是党的十八大以来我们党领导人民不懈奋斗的必然结果，是我们党在科学把握形势和实践发展变化基础上作出的重大判断。\n（1）科学内涵\n①从历史脉络来看，新时代新在续写新篇章。这个新时代是承前启后、继往开来，在新的历史条件下继续夺取中国特色社会主义伟大胜利的时代。\n②从实践主题来看，新时代新在战略新安排。这个新时代是决胜全面建成小康社会、进而全面建设社会主义现代化强国的时代。③从人民性来看，新时代新在生活新向往。这个新时代是全国各族人民团结奋斗、不断创造美好生活、逐步实现全体人民共同富裕的时代。④从民族性来看，新时代新在梦想新征程。这个新时代是全体中华儿女勠力同心、奋力实现中华民族伟大复兴中国梦的时代。⑤从世界性来看，新时代新在国际新地位。这个新时代是不断为人类作出更大贡献的时代。（2）意义中国特色社会主义进入新时代，在党史、中华民族发展史、世界社会主义发展史、人类社会发展史上具有里程碑意义。①从中华民族复兴的历史进程看，意味着近代以来久经磨难的中华民族迎来了从站起来、富起来到强起来的伟大飞跃，迎来了实现中华民族伟大复兴的光明前景。②从科学社会主义发展进程看，意味着科学社会主义在21世纪的中国焕发出强大生机活力，在世界上高高举起了中国特色社会主义伟大旗帜，奏响了科学社会主义在曲折中奋起的壮丽凯歌。③从人类文明进程看，意味着中国特色社会主义道路、理论、制度、文化不断发展，拓展了发展中国家走向现代化的途径，给世界上那些既希望加快发展又希望保持自身独立性的国家和民族提供了全新选择，为解决人类问题贡献了中国智慧和中国方案。（3）依据①社会主要矛盾新变化。主要矛盾已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。②党的主要任务新变化。党的十八大后，党面临的主要任务是，实现第一个百年奋斗目标，开启实现第二个百年奋斗目标新征程，朝着实现中华民族伟大复兴的宏伟目标继续前进。完成这一主要任务需要从新的历史方位、新的时代坐标来思考来谋划。③中国和世界关系新变化。中国特色社会主义进入新时代，是中国和世界关系发生新变化的反映。在国际国内复杂环境中，中国必须正确处理与世界的关系。当前，世界处于动荡变革期，百年未有之大变局与中华民族伟大复兴战略全局相互交织。中国与国际社会的联系日益紧密，相互依赖和影响不断加深。","type":"材料题"}]},{"code":"2024.06","choice":[],"judge":[],"essay":[{"q":"请简述中国式现代化的特点","a":"①中国式现代化是人口规模巨大的现代化。人口规模不同，现代化的任务就不同，其艰巨性和复杂性就不同，发展途径和推进方式也必然有自己的特点。②中国式现代化是全体人民共同富裕的现代化。以人民为中心，这是中国式现代化区别于西方现代化的显著标志。共同富裕是中国特色社会主义的本质要求，必须把实现人民对美好生活的向往作为出发点和落脚点，在推动高质量发展的同时，解决好各类差距，着力维护和促进社会公平正义，坚决防止两极分化。③中国式现代化是物质文明和精神文明相协调的现代化。物质贫困不是社会主义，精神贫乏也不是社会主义。物质富足、精神富有是社会主义现代化的根本要求。中国式现代化既要物质财富极大丰富，也要精神财富极大丰富、在思想文化上自信自强。④中国式现代化是人与自然和谐共生的现代化。坚持绿色发展，统筹推进经济社会发展和生态环境保护，确保可持续发展。⑤中国式现代化是走和平发展道路的现代化。坚持独立自主、自力更生，依靠全体人民的辛勤劳动和创新创造发展壮大自己。必须始终高举和平、发展、合作、共赢旗帜，奉行互利共赢的开放战略，为发展中国家提供支持和帮助，以中国新发展为世界提供新机遇。","type":"简答题"},{"q":"请简述中华文明的特性","a":"①连续性。中华文明是世界上唯一绵延不断且以国家形态发展至今的伟大文明，连续性从根本上决定了中华民族必然走自己的路。②创新性。中华文明强调苟日新日日新又日新、革故鼎新、与时俱进的思想，创新性从根本上决定了中华民族守正不守旧、尊古不复古的进取精神，决定了中华民族不惧新挑战、勇于接受新事物的无畏品格。③统一性。中华文明在长期历史演进中形成多元一体的格局，统一性从根本上决定了中华民族各民族文化融为一体、即使遭遇重大挫折也牢固凝聚，决定了国土不可分、国家不可乱、民族不可散、文明不可断的共同信念，决定了国家统一永远是中国核心利益的核心，决定了一个坚强统一的国家是各族人民的命运所系。④包容性。中华文明是由多元文化汇聚成的共同文化，具有无与伦比的包容性和吸纳力，包容性从根本上决定了中华民族交往交流交融的历史取向，决定了中国各宗教信仰多元并存的和谐格局，决定了中华文化对世界文明兼收并蓄的开放胸怀。⑤和平性。中华文明历来崇尚“以和邦国”“和而不同”“以和为贵”，中华民族的血液中没有侵略他人、称王称霸的基因，和平性从根本上决定了中国始终是世界和平的建设者、全球发展的贡献者、国际秩序的维护者，决定了中国不断追求文明交流互鉴而不搞文化霸权，决定了中国不会把自己的价值观念与政治体制强加于人，决定了中国坚持合作、不搞对抗，决不搞“党同伐异”的小圈子。","type":"简答题"},{"q":"如何理解民生是人民幸福之基","a":"全面建设社会主义现代化国家，出发点和落脚点是让人民生活越过越好。习近平指出，以人民为中心是我们党的根本执政理念，让人民生活幸福是“国之大者”。治国有常，利民为本。民生是老百姓最关心的问题，事关人民的生存生活生计，事关民心所向、民情所系、民意所指，决定党的事业成败和国家命运兴衰。①增进民生福祉是坚持立党为公、执政为民的本质要求。中国共产党是人民的党，任何时候都把群众利益放在第一位。②增进民生福祉是社会主义生产的根本目的。适应人民群众需求变化，努力办好各项民生事业，让老百姓的日子越过越好，是社会主义生产的根本目的。只有让人民共享发展成果，才能不断提高人民素质，促进人的全面发展。③增进民生福祉是全面建设社会主义现代化国家的应有之义。中国式现代化是造福人民的现代化，要求把不断增进民生福祉放在更加突出的位置。必须始终坚持把实现人民对美好生活的向往作为现代化建设的出发点和落脚点，不断增进民生福祉，努力使人民生活更加幸福美好。","type":"简答题"},{"q":"总体国家安全观的内涵","a":"国家安全是安邦定国的重要基石。维护国家安全是全国各族人民根本利益所在。（1）内涵①总体国家安全观以人民安全为宗旨，坚持国家安全一切为了人民、一切依靠人民，始终把保护人民安全放在最重要的位置，充分发挥广大人民群众积极性、主动性、创造性，汇聚起维护国家安全的强大力量。②以政治安全为根本，坚持把政治安全放在首要位置，完善政治安全工作体系，提高防范化解政治安全风险的能力和水平，实现政治安全、人民安全、国家利益至上有机统一；③以经济安全为基础，加强经济安全风险预警、防控机制和能力建设，实现重要产业、基础设施、战略资源、重大科技等关键领域安全可控，不断增强经济实力、科技实力、综合国力，运用发展成果夯实国家安全的实力基础；④以军事、科技、文化、社会安全为保障，积极适应军事、科技、文化、社会领域面临的新情况新问题，遵循不同领域的特点规律，建立完善强基固本、化险为夷的各项对策措施，为维护国家安全提供硬实力和软实力保障；⑤以促进国际安全为依托，推动树立共同、综合、合作、可持续的全球安全观，加强国际安全合作，完善全球安全治理体系，共同构建普遍安全的人类命运共同体，积极营造我国现代化建设的良好外部安全环境。（2）理解①总体国家安全观的关键是“总体”。强调“大安全”理念，涵盖诸多领域，且将随着社会发展不断动态调整；②总体国家安全观，运用总体战略思维和宽广世界眼光把握国家安全，既回答了如何解决好大国发展进程中面临的共性安全问题，同时又回答了如何解决好中华民族伟大复兴关键时期面临的特殊安全问题，系统提出了一系列具有原创性、时代性的重要观点，为破解我国国家安全面临的难题、推进新时代国家安全工作提供了基本遵循。","type":"论述题"},{"q":"如何理解以伟大自我革命引领社会革命","a":"伟大的马克思主义政党不是天生的，而是在长期社会实践中锻造而成的，是在不断自我革命中淬炼而成的。习近平鲜明提出：“要以伟大自我革命引领伟大社会革命，以伟大社会革命促进伟大自我革命，确保党在新时代坚持和发展中国特色社会主义的历史进程中始终成为坚强领导核心。”①中国共产党的不懈奋斗史，就是一部伟大自我革命和伟大社会革命相互促进的历史。伟大社会革命锻造和成就伟大的党，伟大自我革命保障和推动伟大的事业，这是党100多年来把握历史发展规律、不断从胜利走向新的胜利的宝贵经验。②以伟大自我革命引领伟大社会革命是新时代中国特色社会主义发展的显著特点。新时代坚持和发展中国特色社会主义，是一场艰巨而伟大的社会革命，这就要求我们党以更清醒的自觉、更坚定的决心、更高的标准进行伟大自我革命。如果没有新时代坚持和发展中国特色社会主义的伟大社会革命，党的自我革命也不会取得今天这样的丰硕成果。③党的伟大事业是一代一代接续推进的，党的自我革命永远在路上。一定要站在中国特色社会主义事业长远发展、党长期执政的高度，把全面从严治党作为长期战略、永恒课题，把党的伟大自我革命进行到底，以彻底的自我革命把中国特色社会主义伟大事业不断推向前进。","type":"论述题"},{"q":"如何理解“时代是出卷人，我们(党)是答卷人，人民是阅卷人”","a":"课本答案：人民是党的工作的最高裁决者和最终评判者。我们党是全心全意为人民服务的党，党的执政水平和执政成效不是由自己说了算，必须而且只能由人民来评判。①让群众满意是我们党做好一切工作的价值取向和根本标准。我们党是以辩证唯物主义和历史唯物主义作为世界观和方法论的党，人民在党的理论路线方针政策和一切工作中始终处于最高的地位，这决定了党的工作的最高裁决者和最终评判者只能是人民。②必须牢固树立和践行正确的政绩观。政绩为谁而树、树什么样的政绩、靠什么树政绩，是一个必须认真回答的重大问题。中国共产党把为民办事、为民造福作为最重要的政绩，把为老百姓办了多少好事实事作为检验政绩的重要标准。我觉得课本不太全面，自己整理的答案如下：论述彰显出共产党人彻底的唯物主义精神、强烈的历史担当和深厚的人民情怀。（1）时代是出卷人。①党要在新的历史方位上实现新时代党的历史使命，最根本的就是要高举中国特色社会主义伟大旗帜，坚定中国特色社会主义的道路自信、理论自信、制度自信、文化自信。②中国特色社会主义进入新时代，我国社会主要矛盾已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾，我国社会主要矛盾的这种变化，对党和国家工作提出了许多新课题、新要求、新任务，这也是时代交给我们的新问卷。③问题是时代的声音，新时代坚持和发展中国特色社会主义必须抓住时代的主要矛盾和问题。要勇于回答新的时代之问，着力于解决主要矛盾，进一步解放思想、实事求是、改革创新，不断开辟党和国家事业发展新境界，在实践中不断完善和发展中国特色社会主义，确保如期实现中华民族伟大复兴的宏伟目标。（2）我们是答卷人。我们是中国共产党人。中国共产党是中国工人阶级和中国人民、中华民族的先锋队，自成立以来一直在为中国人民谋幸福、为中华民族谋复兴的伟大事业中发挥中流砥柱的作用。新时代中国特色社会主义是党领导人民进行伟大社会革命的继续，其行动指南是习近平新时代中国特色社会主义思想，该思想科学回答了新时代坚持和发展中国特色社会主义的重大课题，是我们解答时代之问的关键。（3）人民是阅卷人。全心全意为人民服务是我们党的根本宗旨。中国共产党人的初心和使命，就是为中国人民谋幸福、为中华民族谋复兴，这个初心和使命是激励中国共产党人不断前进的根本动力。","type":"材料题"}]},{"code":"2024.01","choice":[],"judge":[],"essay":[{"q":"请简述两个结合","a":"把马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合。\n其一，毛泽东第一次系统阐述马克思主义基本原理同中国具体实际相结合的一系列重大问题，并提出要使马克思主义具有民族形式。\n其二，习近平强调坚持“第一个结合”的基础上，明确提出把马克思主义基本原理同中华优秀传统文化相结合的重大命题，这又是一次思想解放。","type":"简答题"},{"q":"请简述中国式现代化的本质要求","a":"本质要求：坚持中国共产党领导，坚持中国特色社会主义，实现高质量发展，发展全过程人民民主，丰富人民精神世界，实现全体人民共同富裕，促进人与自然和谐共生，推动构建人类命运共同体，创造人类文明新形态。\n①世界各国走向现代化，都有各自的理念指导、各自的社会历史条件、各自的现实基础，因而都会形成各自内在的质的规定性。\n②这一本质要求符合人类现代化的一般规律，阐明了中国式现代化的内在规定性，明确了中国式现代化的领导力量、发展道路和根本方向、总体布局和战略要求，以及对人类文明和世界发展的重大意义，是推进中国式现代化的重要遵循。\n③中国式现代化是中国共产党领导的社会主义现代化。这是对中国式现代化的定性，是管总、管根本的。我们党始终高举中国特色社会主义伟大旗帜，坚持和发展中国特色社会主义道路、理论、制度、文化，为中国式现代化提供科学思想指引、坚强制度保证和强大精神力量，确保中国式现代化在正确的轨道上顺利推进。","type":"简答题"},{"q":"请简述如何建设教育强国","a":"人民满意是发展教育的根本尺度。加快建设教育强国，最终是办好人民满意的教育。要坚持以人民为中心发展教育，努力让每个人享有受教育的机会，获得发展自身、奉献社会、造福人民的能力，增强人民的教育获得感，不断满足人民对更好教育的期盼。\n①大力促进教育公平。教育公平是社会公平的重要基础，只有不断促进教育发展成果更多更公平惠及全体人民，才能使每个人的成长成才道路更加宽广。\n②加快建设高质量教育体系。高质量发展是各级各类教育的生命线，要把基础教育作为基点，夯实学生知识基础，激发学生崇尚科学、探索未知的兴趣，培养其探索性、创新性思维品质。\n③提升教育服务经济社会发展能力。服务高质量发展是建设教育强国的重要任务，要以教育高质量发展赋能经济社会可持续发展，进一步加强科学教育、工程教育，加强拔尖创新人才自主培养，为解决我国关键核心技术攻关提供人才支撑。\n④坚持深化教育改革创新。从教育大国到教育强国是一个系统性跃升和质变，必须以改革创新为动力，主动超前布局、有力应对变局、奋力开拓新局。\n⑤坚持把教师队伍建设作为基础工作。教育大计，教师为本。强教必先强师，要把加强教师队伍建设作为建设教育强国最重要的基础工作来抓，健全中国特色教师教育体系，大力培养造就一支师德高尚、业务精湛、结构合理、充满活力的高素质专业化教师队伍。","type":"简答题"},{"q":"请论述如何坚持以人民为中心","a":"第四章“坚持以人民为中心”中，关于“怎么做”的所有内容均可回答，这里不再列举。","type":"论述题"},{"q":"请论述如何理解人类命运共同体","a":"构建人类命运共同体是我们党审视当今世界发展趋势、针对当今世界面临的重大问题提出的重要理念。\n①近代以来各国相互联系和彼此依存的程度日益加深。\n②当今世界经济全球化深入发展，各国正日益形成利益交融、安危与共的利益共同体和命运共同体。\n③人类交往的世界性比过去任何时候都更深入、更广泛，各国相互联系和彼此依存比过去任何时候都更频繁、更紧密。\n④没有哪个国家能够独自应对人类面临的各种挑战，也没有哪个国家能够退回到自我封闭的孤岛。\n⑤世界命运握在各国人民手中，人类前途系于各国人民的抉择。中国人民同世界各国人民一起，在构建人类命运共同体这条人间正道上携手前行，共同创造更加繁荣美好的世界。","type":"论述题"},{"q":"结合材料分析，新时代为什么要坚持和发展中国特色社会主义","a":"中国特色社会主义具有深厚的历史渊源和广泛的现实基础，是实现中华民族伟大复兴的正确道路，是近代以来中国社会发展的必然选择，是历史和人民的选择。\n（1）历史渊源：是历史的必然\n鸦片战争后，中国面临民族独立、人民解放和国家富强、人民幸福的历史性课题。无数仁人志士寻找解决中国问题的道路，但未成功。中国人民在严酷现实中思考国家前途命运，寻求新道路。\n（2）现实基础：是人民的选择\n①十月革命给中国带来新希望，中国共产党应运而生。\n②以毛泽东同志为主要代表的中国共产党人，使中国走上了社会主义道路。\n③以邓小平同志为主要代表的中国共产党人，作出把党和国家工作中心转移到经济建设上来实行改革开放的历史性决策，提出走自己的路，建设中国特色社会主义的科学论断，开创中国特色社会主义。\n④以江泽民同志为主要代表的中国共产党人，加深了对什么是社会主义、怎样建设社会主义和建设什么样的党、怎样建设党的认识，成功把中国特色社会主义推向21世纪。\n⑤以胡锦涛同志为主要代表的中国共产党人，深刻认识和回答了新形势下实现什么样的发展、怎样发展等重大问题，成功在新形势下坚持和发展了中国特色社会主义。\n⑥以习近平同志为主要代表的中国共产党人，科学回答新时代坚持和发展中国特色社会主义的一系列重大理论和实践问题，开创了中国特色社会主义新时代。\n（3）坚持发展马克思主义的必然性。马克思主义回答了近代以来中华民族面临的历史性课题、指明了实现伟大复兴的正确道路，它同我国中华优秀历史文化和广大人民的价值观念具有高度契合性。\n（4）中国特色社会主义从历史纵深中走来，是历史的结论、人民的选择，是正确道路。\n①是在改革开放40多年的实践中得来的。\n②是在新中国成立70多年的持续探索中得来的。\n③是在中国共产党领导人民进行伟大社会革命100多年的实践中得来的。\n④是在近代以来中华民族由衰到盛180多年的历史进程中得来的。\n⑤是在世界社会主义500多年发展历程中得来的。\n⑥是在对中华文明5000多年的传承发展中得来的。","type":"材料题"}]},{"code":"2023.06.28","choice":[],"judge":[],"essay":[{"q":"请简述中国式现代化的中国特色在哪里","a":"①中国式现代化是人口规模巨大的现代化。人口规模不同，现代化的任务就不同，其艰巨性和复杂性就不同，发展途径和推进方式也必然有自己的特点。\n②中国式现代化是全体人民共同富裕的现代化。以人民为中心，这是中国式现代化区别于西方现代化的显著标志。共同富裕是中国特色社会主义的本质要求，必须把实现人民对美好生活的向往作为出发点和落脚点，在推动高质量发展的同时，解决好各类差距，着力维护和促进社会公平正义，坚决防止两极分化。\n③中国式现代化是物质文明和精神文明相协调的现代化。物质贫困不是社会主义，精神贫乏也不是社会主义。物质富足、精神富有是社会主义现代化的根本要求。中国式现代化既要物质财富极大丰富，也要精神财富极大丰富、在思想文化上自信自强。\n④中国式现代化是人与自然和谐共生的现代化。坚持绿色发展，统筹推进经济社会发展和生态环境保护，确保可持续发展。\n⑤中国式现代化是走和平发展道路的现代化。坚持独立自主、自力更生，依靠全体人民的辛勤劳动和创新创造发展壮大自己。必须始终高举和平、发展、合作、共赢旗帜，奉行互利共赢的开放战略，为发展中国家提供支持和帮助，以中国新发展为世界提供新机遇。","type":"简答题"},{"q":"请简述四个全面、五位一体是什么","a":"（1）四个全面：全面建设社会主义现代化国家、全面深化改革、全面依法治国、全面从严治党\n（2）五位一体：经济建设、政治建设、文化建设、社会建设、生态文明建设","type":"简答题"},{"q":"结合所学过的其中一个专题，谈谈学习体会","a":"选择一个章节展开论述，自圆其说即可。","type":"简答题"},{"q":"如何建设美丽中国","a":"①加快形成绿色生产方式和生活方式。要坚持把绿色低碳发展作为解决生态环境问题的治本之策，加快形成绿色生产方式和生活方式，厚植高质量发展的绿色底色，坚持把建设美丽中国转化为全体人民自觉行动。\n②坚持山水林田湖草一体化保护和系统治理。加快实施重要生态系统保护和修复重大工程，推进自然保护地体系建设，科学推进荒漠化、石漠化、水土流失综合治理，持续开展大规模国土绿化行动，推行草原森林河流湖泊湿地休养生息。③用最严格制度最严密法治保护生态环境。保护生态环境必须依靠制度、依靠法治。要实行最严格的生态环境保护制度，全面建立资源高效利用制度，严明生态环境保护责任制度，靠真抓严管维持制度的生命力。","type":"论述题"},{"q":"如何建设社会主义文化强国","a":"","note":"原文此题后直接接「三、材料题」，未见答案","type":"论述题"},{"q":"结合材料分析实施科教兴国战略的重大意义","a":"①是国家强盛之基、安全之要。加快建设科技强国，必须坚持走中国特色自主创新道路，发挥新型举国体制优势，完善国家创新体系，加快关键核心技术攻关，实现高水平科技自立自强。②是国家强盛和民族复兴的战略基石。全面建成社会主义现代化强国关键看科技自立自强，这是促进发展大局的根本支撑。必须把科技的命脉牢牢掌握在自己手中，赢得国际竞争新优势。③是应对风险挑战和维护国家利益的必然选择。要不断提升我国发展的独立性、自主性、安全性，增强抗压能力、应变能力、对冲能力和反制能力。只有加快实现高水平科技自立自强，牢牢掌握发展主动权，我国的现代化进程才不会被迟滞甚至打断。④是构建新发展格局、推动高质量发展、满足人民美好生活需要的内在要求。其一，新时代新征程，我们比过去任何时候都更需要科学技术解决方案，都更需要增强创新这个第一动力。其二，构建新发展格局，畅通国内大循环和国内国际双循环，要求以强大科技作支撑，提高供给体系质量和水平，保障产业链供应链安全稳定。其三，推动高质量发展，以质量变革、效率变革、动力变革推动现代化经济体系建设，要求以强大科技作支撑，提供新的发展空间、关键着力点和主要支撑体系。其四，实现人民高品质生活，提高社会发展水平，要求以强大科技作支撑，满足人民多样化多层次的美好生活需要。","material":"教育、科技、人才是全面建设社会主义现代化国家的基础性、战略性支撑。必须坚持科技是第一生产力、人才是第一资源、创新是第一动力，深入实施科教兴国战略、人才强国战略、创新驱动发展战略，开辟发展新领域新赛道，不断塑造发展新动能新优势。我们要坚持教育优先发展、科技自立自强、人才引领驱动，加快建设教育强国、科技强国、人才强国，坚持为党育人、为国育才，全面提高人才自主培养质量，着力造就拔尖创新人才，聚天下英才而用之。","type":"材料题"}]},{"code":"2022.06","choice":[],"judge":[],"essay":[{"q":"请简述四个自信","a":"①道路自信。坚信中国特色社会主义道路是我国实现社会主义现代化、创造人民美好生活的必由之路，是实现中华民族伟大复兴的必由之路。②理论自信。坚信中国特色社会主义理论体系是指导党和人民实现中华民族伟大复兴的正确理论，是立足时代前沿、与时俱进的科学理论。③制度自信。坚信中国特色社会主义制度是当代中国发展进步的根本制度保障，是具有明显制度优势、强大自我完善能力的先进制度。④文化自信。坚信中国特色社会主义文化积淀着中华民族最深层的精神追求，代表着中华民族独特的精神标识，是激励全党全国各族人民奋勇前进的强大精神力量。"},{"q":"结合身边一到两个事例，说明社会主要矛盾的体现","a":"言之有理即可。社会主要矛盾：人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。"},{"q":"结合自身经验，谈谈如何切实把习近平新时代中国特色社会主义思想学深悟透","a":"言之有理即可。"},{"q":"根据材料说明如何坚持统一战线","a":"①统战工作的本质要求。统战工作的本质要求是大团结大联合，解决的就是人心和力量问题，统一战线因团结而生，靠团结而兴。②统战工作的关键。统战工作的关键是要坚持求同存异，发扬“团结-批评-团结”的优良传统，在尊重多样性中寻求一致性，找到最大公约数、画出最大同心圆。统一战线是一致性和多样性的统一体。③统战工作的目的。统一战线是做人的工作，搞统一战线是为了壮大共同奋斗的力量。④统一战线的领导力量。党的领导是统一战线最鲜明的特征，坚持党的领导是统一战线最核心最根本的问题。"}]},{"code":"2022.01","choice":[],"judge":[],"essay":[{"q":"请简述什么是中国共产党人的初心和使命","a":"中国共产党人的初心和使命，就是为中国人民谋幸福、为中华民族谋复兴，这个初心和使命是激励中国共产党人不断前进的根本动力。"},{"q":"列举新时代以来我国发生的两个重要事件，并简述这两个重要事件如何让我们坚定了中国特色社会主义制度自信","a":"坚定制度自信，就是坚信中国特色社会主义制度是当代中国发展进步的根本制度保障，是具有明显制度优势、强大自我完善能力的先进制度。事件言之有理即可。"},{"q":"结合实际谈谈青年大学生如何学习贯彻习近平新时代生态文明思想","a":"以大学生为主体，言之有理即可，注意结合“第十二章 建设社会主义生态文明”相关理论。原理+分析。"},{"q":"根据以上材料谈谈应当怎样讲好中国故事，传播中国新声音","a":"结合材料言之有理即可。例：讲好中国故事、传播中国新声音要推动中华优秀传统文化创造性转化、创新性发展。①要坚持马克思主义的立场观点方法，坚持古为今用、推陈出新，有鉴别地加以对待，有扬弃地予以继承。②创造性转化，就是要按照时代特点和要求，对那些至今仍有借鉴价值的内涵和陈旧的表现形式加以改造，赋予其新的时代内涵和现代表达形式，激活其生命力。③创新性发展，就是要按照时代的新进步新进展，对中华优秀传统文化的内涵加以补充、拓展、完善，增强其影响力和感召力。④要通过创造性转化和创新性发展，使中华民族最基本的文化基因同当代中国相适应、同现代社会相协调、同现实文化相融通，把跨越时空、超越国界、富有永恒魅力、具有当代价值的文化精神弘扬起来。⑤传承和弘扬中华优秀传统文化，并不意味着故步自封，要以更加博大的胸怀，更加广泛地开展同各国的文化交流，取长补短、择善而从，在不断汲取各种文明养分中丰富和发展中华文化。⑥必须结合新的时代条件传承和弘扬中华优秀传统文化，让中华文化展现出永久魅力和时代风采。"}]},{"code":"2019","choice":[],"judge":[],"essay":[{"q":"请简述党的宗旨","a":"全心全意为人民服务是我们党的根本宗旨。"},{"q":"请简述中国共产党人的初心和使命","a":"中国共产党人的初心和使命，就是为中国人民谋幸福、为中华民族谋复兴，这个初心和使命是激励中国共产党人不断前进的根本动力。"},{"q":"请论述中国特色社会主义的本质特征是什么","a":"中国共产党的坚强领导，是中国特色社会主义最本质特征、中国特色社会主义制度的最大优势，是全党全国各族人民共同意志和根本利益的集中体现。这个最本质特征是在近代以来中国历史发展中形成的，是由中国最广大人民根本利益和实现中华民族伟大复兴历史任务决定的。其余观点言之有理即可，范围是“第三章 坚持党的全面领导”。"},{"q":"结合具体实例，分析中国特色社会主义进入新时代，取得了什么成就","a":"中国特色社会主义进入新时代，取得了十三方面成就，其内容是在坚持党的全面领导、全面从严治党、经济建设、全面深化改革开放、政治建设、全面依法治国、文化建设、社会建设、生态文明建设、国防和军队建设、维护国家安全、坚持“一国两制”和推进祖国统一、外交工作等方面取得的历史性成就和发生的历史性变革。"}]}];
+
+let paperRun = null;
+
+function findPaper(code){
+  return PAPERS.find(p => p.code === code) || null;
+}
+
+function paperAllQuestions(p){
+  const out = [];
+  (p.choice || []).forEach(x => out.push({ kind: 'choice', q: x.q, opts: x.opts, ai: x.ai, note: x.note || '' }));
+  (p.judge || []).forEach(x => out.push({
+    kind: 'judge', q: x.q, opts: ['对', '错'], ai: x.a === '错' ? 1 : 0, note: x.note || ''
+  }));
+  (p.essay || []).forEach(x => out.push({ kind: 'essay', q: x.q, a: x.a, type: x.type || '', material: x.material || '' }));
+  return out;
+}
+
+function renderPapers(){
+  const list = els('ppList');
+  list.textContent = '';
+  els('ppSub').textContent = PAPERS.length
+    ? '共 ' + PAPERS.length + ' 套 · 选择题和判断题自动判分，论述题自己对照答案'
+    : '真题数据还没有准备好。';
+
+  PAPERS.forEach(p => {
+    const li = el('li', 'pp-item');
+    const top = el('div', 'pp-top');
+    top.appendChild(el('span', 'pp-code', p.code));
+    const segs = [];
+    if(p.choice && p.choice.length) segs.push(p.choice.length + ' 选择');
+    if(p.judge && p.judge.length) segs.push(p.judge.length + ' 判断');
+    if(p.essay && p.essay.length){
+      const byType = {};
+      p.essay.forEach(x => {
+        const t = (x.type || '论述题').replace('题', '');
+        byType[t] = (byType[t] || 0) + 1;
+      });
+      const detail = Object.keys(byType).map(t => t + ' ' + byType[t]).join(' / ');
+      segs.push(p.essay.length + ' 大题（' + detail + '）');
+    }
+    top.appendChild(el('span', 'pp-cnt', segs.join(' · ')));
+    li.appendChild(top);
+
+    const best = (store.paperBest || {})[p.code];
+    li.appendChild(el('p', 'pp-best' + (best ? ' is-hi' : ''),
+      best ? ('上次 ' + best.ok + '/' + best.total + ' · ' + best.pct + '%') : '还没做过'));
+
+    const go = el('button', 'ghost', '开始做题');
+    go.type = 'button';
+    go.addEventListener('click', () => startPaper(p.code));
+    li.appendChild(go);
+    list.appendChild(li);
+  });
+}
+
+function startPaper(code){
+  const p = findPaper(code);
+  if(!p) return;
+  paperRun = { code: code, qs: paperAllQuestions(p), i: 0, answers: {}, done: false, revealed: {} };
+  setView('paperRun');
+}
+
+function renderPaperRun(){
+  const r = paperRun;
+  if(!r){ setView('papers'); return; }
+  if(r.done){ renderPaperResult(); return; }
+
+  const q = r.qs[r.i];
+  const kindName = q.kind === 'essay' ? (q.type || '论述题') : (q.kind === 'judge' ? '判断题' : '选择题');
+  els('prMeta').textContent = r.code + ' · 第 ' + (r.i + 1) + ' / ' + r.qs.length + ' 题 · ' + kindName;
+
+  const box = els('prBody');
+  box.textContent = '';
+  if(q.material) box.appendChild(el('div', 'pr-mat', q.material));
+  box.appendChild(el('p', 'pr-q', (r.i + 1) + '. ' + q.q));
+
+  if(q.kind === 'essay'){
+    const btn = el('button', 'ghost', r.revealed[r.i] ? '收起参考答案' : '看参考答案');
+    btn.type = 'button';
+    btn.addEventListener('click', () => {
+      r.revealed[r.i] = !r.revealed[r.i];
+      renderPaperRun();
+    });
+    box.appendChild(btn);
+    if(r.revealed[r.i]) box.appendChild(el('div', 'pr-ans', q.a));
+    if(q.note) box.appendChild(el('p', 'pr-note', q.note));
+  }else{
+    const wrap = el('div', 'pr-opts');
+    const picked = r.answers[r.i];
+    (q.opts || []).forEach((text, k) => {
+      const b = el('button', 'pr-opt' + (k === picked ? ' is-on' : ''));
+      b.type = 'button';
+      b.appendChild(el('span', 'pr-key', String.fromCharCode(65 + k)));
+      b.appendChild(el('span', null, text));
+      b.addEventListener('click', () => {
+        r.answers[r.i] = k;
+        renderPaperRun();
+      });
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+  }
+
+  els('prPrev').disabled = r.i === 0;
+  els('prNext').disabled = r.i === r.qs.length - 1;
+  els('prSubmit').textContent = '交卷';
+
+  const dots = els('prDots');
+  dots.textContent = '';
+  r.qs.forEach((qq, k) => {
+    const d = el('button', 'dot' + (k === r.i ? ' is-cur' : ''), String(k + 1));
+    d.type = 'button';
+    if(r.answers[k] !== undefined) d.classList.add('is-done');
+    d.addEventListener('click', () => { r.i = k; renderPaperRun(); });
+    dots.appendChild(d);
+  });
+  keepDotVisible(dots, dots.querySelector('.is-cur'));
+}
+
+function submitPaper(){
+  const r = paperRun;
+  if(!r) return;
+  if(r.done){ startPaper(r.code); return; }
+
+  const left = r.qs.filter((q, i) => q.kind !== 'essay' && r.answers[i] === undefined).length;
+  askConfirm({
+    title: left ? '还有 ' + left + ' 题没答' : '确定交卷？',
+    body: left ? '没答的选择题、判断题按错计。论述题不判分，交卷后可以对照参考答案。'
+               : '交卷后选择题和判断题不能再改。论述题可以继续看参考答案。',
+    ok: '交卷',
+    cancel: '再检查一下'
+  }).then(ok => { if(ok) finishPaper(); });
+}
+
+function finishPaper(){
+  const r = paperRun;
+  if(!r || r.done) return;
+  r.done = true;
+  let ok = 0, total = 0;
+  r.qs.forEach((q, i) => {
+    if(q.kind === 'essay') return;
+    total += 1;
+    if(r.answers[i] === q.ai) ok += 1;
+  });
+  const pct = total ? Math.round(ok / total * 100) : 0;
+  const prev = (store.paperBest || {})[r.code];
+  if(!prev || ok > prev.ok){
+    store.paperBest[r.code] = { ok: ok, total: total, pct: pct, ts: Date.now() };
+    saveStore();
+  }
+  renderPaperResult(ok, total, pct);
+}
+
+function renderPaperResult(ok, total, pct){
+  const r = paperRun;
+  let okN = ok, totalN = total, pctN = pct;
+  if(okN === undefined){
+    okN = 0; totalN = 0;
+    r.qs.forEach((q, i) => {
+      if(q.kind === 'essay') return;
+      totalN += 1;
+      if(r.answers[i] === q.ai) okN += 1;
+    });
+    pctN = totalN ? Math.round(okN / totalN * 100) : 0;
+  }
+
+  els('prMeta').textContent = r.code + ' · 已交卷';
+  const box = els('prBody');
+  box.textContent = '';
+
+  const head = el('div', 'pr-res');
+  const essaysAll = r.qs.filter(q => q.kind === 'essay');
+  if(totalN > 0){
+    const big = el('div', 'big', okN + ' / ' + totalN);
+    big.style.color = pctN >= 60 ? 'var(--green)' : 'var(--red)';
+    head.appendChild(big);
+    head.appendChild(el('div', 'sm', '客观题正确率 ' + pctN + '%' +
+      (essaysAll.length ? ' · 另有 ' + essaysAll.length + ' 道大题不判分' : '')));
+  }else{
+    const big = el('div', 'big', String(essaysAll.length));
+    big.style.color = 'var(--ink)';
+    head.appendChild(big);
+    head.appendChild(el('div', 'sm', '本卷全是主观题，没有客观分；下面是对照答案'));
+  }
+  box.appendChild(head);
+
+  const wrongs = [];
+  r.qs.forEach((q, i) => {
+    if(q.kind === 'essay') return;
+    if(r.answers[i] !== q.ai) wrongs.push({ q: q, i: i });
+  });
+
+  if(wrongs.length){
+    box.appendChild(el('p', 'pr-note', '错题 ' + wrongs.length + ' 道'));
+    const ul = el('ul', 'pr-wrong');
+    wrongs.forEach(w => {
+      const li = el('li');
+      li.appendChild(el('p', 'rv-q', (w.i + 1) + '. ' + w.q.q));
+      const got = r.answers[w.i];
+      const p1 = el('p', 'rv-a');
+      p1.appendChild(el('span', 'dx-tag bad', '你的答案'));
+      p1.appendChild(document.createTextNode(got === undefined ? '未作答' : (w.q.opts[got] || '')));
+      li.appendChild(p1);
+      const p2 = el('p', 'rv-a');
+      p2.appendChild(el('span', 'dx-tag ok', '正确答案'));
+      p2.appendChild(document.createTextNode(w.q.opts[w.q.ai] || ''));
+      li.appendChild(p2);
+      if(w.q.note) li.appendChild(el('p', 'rv-a dx-note', w.q.note));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }else{
+    box.appendChild(el('p', 'pr-note', '客观题全对。论述题记得自己对照参考答案过一遍。'));
+  }
+
+  const essays = r.qs.filter(q => q.kind === 'essay');
+  if(essays.length){
+    box.appendChild(el('p', 'pr-note', '论述题参考答案'));
+    essays.forEach(q => {
+      const d = document.createElement('details');
+      d.className = 'pr-essay';
+      const s = document.createElement('summary');
+      s.textContent = q.q;
+      d.appendChild(s);
+      const ans = el('div', 'pr-ans', q.a);
+      d.appendChild(ans);
+      box.appendChild(d);
+    });
+  }
+
+  els('prPrev').disabled = true;
+  els('prNext').disabled = true;
+  els('prSubmit').textContent = '再做一遍';
+
+  const dots = els('prDots');
+  dots.textContent = '';
+  r.qs.forEach((qq, k) => {
+    const d = el('button', 'dot', String(k + 1));
+    d.type = 'button';
+    if(qq.kind !== 'essay'){
+      if(r.answers[k] === undefined) d.classList.add('is-bad');
+      else d.classList.add(r.answers[k] === qq.ai ? 'is-ok' : 'is-bad');
+    }else{
+      d.classList.add('is-done');
+    }
+    dots.appendChild(d);
   });
 }
 
@@ -3402,6 +3733,18 @@ function restartPractice(){
 
 els('navOutline').addEventListener('click', () => setView('outline'));
 els('dxBack').addEventListener('click', () => setView('home'));
+els('prBack').addEventListener('click', () => setView('papers'));
+els('prPrev').addEventListener('click', () => {
+  if(!paperRun || paperRun.i <= 0) return;
+  paperRun.i -= 1;
+  renderPaperRun();
+});
+els('prNext').addEventListener('click', () => {
+  if(!paperRun || paperRun.i >= paperRun.qs.length - 1) return;
+  paperRun.i += 1;
+  renderPaperRun();
+});
+els('prSubmit').addEventListener('click', submitPaper);
 
 els('brand').addEventListener('click', () => {
   if(IS_LEGACY){ setView('outline'); return; }
